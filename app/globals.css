@@ -237,10 +237,15 @@ body {
   }
 }
 
-/* At night the yellow hero panel is the lamp: it throws a little warm light. */
+/* The backdrop he stands against: a studio wall lit from above, never yellow. */
+.avatar-stage {
+  background:
+    radial-gradient(120% 70% at 50% 0%, rgba(126, 150, 255, 0.42), transparent 62%),
+    linear-gradient(180deg, #1b2452 0%, #0d1230 100%);
+}
 .dark .hero-glow {
-  background-image: radial-gradient(52rem 34rem at 82% 8%, rgba(255, 201, 51, 0.11), transparent 70%);
+  background-image: radial-gradient(52rem 34rem at 82% 8%, rgba(110, 134, 255, 0.14), transparent 70%);
 }
 .dark .hero-panel {
-  box-shadow: 0 0 0 1px rgba(255, 201, 51, 0.5), 0 40px 120px -40px rgba(255, 201, 51, 0.35);
+  box-shadow: 0 0 0 1px rgba(142, 162, 255, 0.35), 0 40px 120px -40px rgba(92, 118, 255, 0.45);
 }

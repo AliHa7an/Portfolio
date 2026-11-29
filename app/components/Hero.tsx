@@ -2,7 +2,7 @@
 
 import { Play, Volume2, VolumeX } from "lucide-react";
 import { useSound, useSpeech } from "./SoundProvider";
-import AvatarVideo from "./AvatarVideo";
+import Avatar3D from "./Avatar3D";
 import { HERO_INTRO } from "../story/content";
 
 const facts = [
@@ -50,10 +50,9 @@ export default function Hero() {
         </div>
 
         <div className="lg:col-span-5">
-          <div className="hero-panel relative mx-auto h-[460px] max-w-md overflow-hidden rounded-[2rem] bg-sun sm:h-[540px] lg:h-full lg:min-h-[620px] lg:max-w-none">
-            <AvatarVideo
+          <div className="hero-panel relative mx-auto h-[460px] max-w-md overflow-hidden rounded-[2rem] avatar-stage sm:h-[540px] lg:h-full lg:min-h-[620px] lg:max-w-none">
+            <Avatar3D
               className="absolute inset-0"
-              entrance
               speaking={speaking.active && (speaking.text === HERO_INTRO || (speaking.text ?? "").startsWith("My voice"))}
             />
             <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-2xl bg-white/95 px-4 py-3 text-on-sun shadow-[0_8px_0_rgba(15,26,58,0.12)] md:inset-x-5 md:bottom-5">

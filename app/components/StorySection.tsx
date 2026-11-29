@@ -7,7 +7,7 @@ import { PortfolioStory } from "../story/PortfolioStory";
 import { SCENES, STORY_DURATION, STORY_FPS } from "../story/content";
 import { useTheme } from "next-themes";
 import { useSound, useSpeech } from "./SoundProvider";
-import AvatarVideo from "./AvatarVideo";
+import Avatar3D from "./Avatar3D";
 
 /** Scroll position 0 maps to this frame: the intro is already on screen. */
 const FIRST_FRAME = 50;
@@ -225,15 +225,15 @@ export default function StorySection() {
           }}
         >
           {stage}
-          {/* Ali, on video, standing at the lower left of the stage. */}
+          {/* Ali, in 3D, standing at the lower left of the stage. */}
           {mounted && near && (
-            <AvatarVideo
+            <Avatar3D
               speaking={narrating}
-              zoom={1.35}
+              follow={false}
               className={
                 portrait
-                  ? "absolute bottom-[4.2%] left-[2.8%] h-[19.5%] w-[21%] rounded-b-2xl rounded-t-full"
-                  : "absolute bottom-[5.5%] left-[3.4%] h-[52%] w-[15.6%] rounded-b-3xl rounded-t-full"
+                  ? "avatar-stage absolute bottom-[4.2%] left-[2.8%] h-[19.5%] w-[21%] rounded-b-2xl rounded-t-full"
+                  : "avatar-stage absolute bottom-[5.5%] left-[3.4%] h-[52%] w-[15.6%] rounded-b-3xl rounded-t-full"
               }
             />
           )}
