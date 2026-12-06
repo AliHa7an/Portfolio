@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 import { X } from "lucide-react";
-import Avatar3D from "./Avatar3D";
+import AvatarPhoto from "./AvatarPhoto";
 import { speech } from "../story/speech";
 import { GUIDE_LINES, SKILL_GROUPS } from "../story/content";
 import { useSound, useSpeech } from "./SoundProvider";
@@ -224,7 +224,7 @@ function GuideBody({
         className="pointer-events-auto mb-4 h-16 w-16 overflow-hidden rounded-full border-[3px] border-fg shadow-[0_6px_0_rgba(15,26,58,0.18)] transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-95"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/avatar/3d/face-v2.webp" alt="" draggable={false} className="avatar-stage h-full w-full object-cover" />
+        <img src="/avatar/photo/face.webp" alt="" draggable={false} className="avatar-stage h-full w-full object-cover" />
       </button>
     );
   }
@@ -235,7 +235,7 @@ function GuideBody({
 
   return (
     <>
-      <Avatar3D
+      <AvatarPhoto
         speaking={speakingThis || (talking && !reduce)}
         framing="face"
         className={`avatar-stage relative mb-4 shrink-0 rounded-3xl border-[3px] border-fg shadow-[0_8px_0_rgba(15,26,58,0.16)] ${

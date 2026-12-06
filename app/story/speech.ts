@@ -18,6 +18,8 @@ export type SpeechState = {
   pos: number;
   /** Loudness right now, 0 to 1. */
   level: number;
+  /** Seconds into the recording, when the line is a recorded clip. */
+  t?: number;
 };
 
 const idle: SpeechState = { text: null, active: false, pos: 0, level: 0 };
@@ -146,7 +148,7 @@ export function speak(text: string): boolean {
   const frame = () => {
     if (id !== token) return;
     const i = Math.min(env.length - 1, Math.floor(a.currentTime / 0.05));
-    set({ text, active: true, pos: (text.length * cum[i]) / total, level: env[i] / 9 });
+    set({ text, active: true, pos: (text.length * cum[i]) / total, level: env[i] / 9, t: a.currentTime });
     raf = requestAnimationFrame(frame);
   };
   a.onended = () => {
