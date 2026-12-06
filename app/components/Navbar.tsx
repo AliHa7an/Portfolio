@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
 import ThemeToggle from "./ThemeToggle";
@@ -36,7 +37,7 @@ export default function Navbar() {
       (entries) => {
         for (const e of entries) if (e.isIntersecting) setActive(e.target.id);
       },
-      { rootMargin: "-45% 0px -50% 0px", threshold: 0 }
+      { rootMargin: "-45% 0px -50% 0px", threshold: 0 },
     );
     els.forEach((el) => io.observe(el));
     return () => io.disconnect();
@@ -45,13 +46,21 @@ export default function Navbar() {
   return (
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors ${
-        scrolled || open ? "bg-bg/92 backdrop-blur border-b border-line" : "border-b border-transparent"
+        scrolled || open
+          ? "bg-bg/92 backdrop-blur border-b border-line"
+          : "border-b border-transparent"
       }`}
     >
-      <nav className="container-x flex items-center justify-between gap-4 px-5 py-3 md:px-8" aria-label="Main">
-        <a href="/#top" className="font-display text-xl font-bold tracking-tight">
+      <nav
+        className="container-x flex items-center justify-between gap-4 px-5 py-3 md:px-8"
+        aria-label="Main"
+      >
+        <Link
+          href="/#top"
+          className="font-display text-xl font-bold tracking-tight"
+        >
           Ali Hassan
-        </a>
+        </Link>
 
         <ul className="hidden items-center gap-6 lg:flex">
           {links.map((l) => (
@@ -60,19 +69,33 @@ export default function Navbar() {
                 href={`/#${l.id}`}
                 aria-current={active === l.id ? "true" : undefined}
                 className={`text-[0.95rem] transition-colors hover:text-fg ${
-                  active === l.id ? "text-fg font-semibold underline decoration-accent decoration-[3px] underline-offset-[7px]" : "text-fg-soft"
+                  active === l.id
+                    ? "text-fg font-semibold underline decoration-accent decoration-[3px] underline-offset-[7px]"
+                    : "text-fg-soft"
                 }`}
               >
                 {l.label}
               </a>
             </li>
           ))}
+          <li>
+            <a
+              href="/world"
+              className="text-[0.95rem] font-semibold text-accent transition-colors hover:text-fg"
+            >
+              3D walk
+            </a>
+          </li>
         </ul>
 
         <div className="flex items-center gap-2">
           <SoundToggle />
           <ThemeToggle />
-          <a href="/Ali_Hassan_Resume.pdf" download className="btn btn-primary hidden !py-2.5 md:inline-flex">
+          <a
+            href="/Ali_Hassan_Resume.pdf"
+            download
+            className="btn btn-primary hidden !py-2.5 md:inline-flex"
+          >
             Download résumé
           </a>
           <button
@@ -91,13 +114,28 @@ export default function Navbar() {
         <ul className="container-x px-5 pb-6 lg:hidden">
           {links.map((l) => (
             <li key={l.id} className="border-t border-line">
-              <a href={`/#${l.id}`} onClick={() => setOpen(false)} className="display block py-3 text-3xl">
+              <a
+                href={`/#${l.id}`}
+                onClick={() => setOpen(false)}
+                className="display block py-3 text-3xl"
+              >
                 {l.label}
               </a>
             </li>
           ))}
           <li className="border-t border-line pt-5 md:hidden">
-            <a href="/Ali_Hassan_Resume.pdf" download className="btn btn-primary">
+            <a
+              href="/world"
+              onClick={() => setOpen(false)}
+              className="display block py-3 text-3xl text-accent"
+            >
+              3D walk
+            </a>
+            <a
+              href="/Ali_Hassan_Resume.pdf"
+              download
+              className="btn btn-primary"
+            >
               Download résumé
             </a>
           </li>
