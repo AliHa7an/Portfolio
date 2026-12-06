@@ -262,3 +262,16 @@ body {
     opacity: 0.88;
   }
 }
+
+/* A slow rise and fall so the portrait is never perfectly still. */
+@keyframes avatar-breathe {
+  0%, 100% { translate: 0 0; scale: 1; }
+  50% { translate: 0 -0.6%; scale: 1.012; }
+}
+.avatar-breathe {
+  animation: avatar-breathe 5.5s ease-in-out infinite;
+  transform-origin: 50% 100%;
+}
+@media (prefers-reduced-motion: reduce) {
+  .avatar-breathe { animation: none; }
+}
