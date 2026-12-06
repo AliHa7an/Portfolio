@@ -36,8 +36,8 @@ export const metadata: Metadata = {
   authors: [{ name: "Ali Hassan", url: "https://github.com/AliHa7an" }],
   creator: "Ali Hassan",
   icons: {
-    icon: [{ url: "/favicon-64.png", type: "image/png", sizes: "64x64" }],
-    apple: "/apple-icon-180.png",
+    icon: [{ url: "/favicon-avatar-64.png", type: "image/png", sizes: "64x64" }],
+    apple: "/apple-icon-avatar-180.png",
   },
   openGraph: {
     title,
