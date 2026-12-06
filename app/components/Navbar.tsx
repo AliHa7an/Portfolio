@@ -49,7 +49,7 @@ export default function Navbar() {
       }`}
     >
       <nav className="container-x flex items-center justify-between gap-4 px-5 py-3 md:px-8" aria-label="Main">
-        <a href="#top" className="font-display text-xl font-bold tracking-tight">
+        <a href="/#top" className="font-display text-xl font-bold tracking-tight">
           Ali Hassan
         </a>
 
@@ -57,7 +57,7 @@ export default function Navbar() {
           {links.map((l) => (
             <li key={l.id}>
               <a
-                href={`#${l.id}`}
+                href={`/#${l.id}`}
                 aria-current={active === l.id ? "true" : undefined}
                 className={`text-[0.95rem] transition-colors hover:text-fg ${
                   active === l.id ? "text-fg font-semibold underline decoration-accent decoration-[3px] underline-offset-[7px]" : "text-fg-soft"
@@ -91,7 +91,7 @@ export default function Navbar() {
         <ul className="container-x px-5 pb-6 lg:hidden">
           {links.map((l) => (
             <li key={l.id} className="border-t border-line">
-              <a href={`#${l.id}`} onClick={() => setOpen(false)} className="display block py-3 text-3xl">
+              <a href={`/#${l.id}`} onClick={() => setOpen(false)} className="display block py-3 text-3xl">
                 {l.label}
               </a>
             </li>
