@@ -124,6 +124,31 @@ const NARRATE: Record<string, string> = {
   contact: GUIDE_LINES.contact,
 };
 
+/** The three ways to hire him, shown as plaques in the scene and as cards on a phone. */
+const OFFERS = [
+  {
+    title: "Websites and online stores",
+    price: "$120",
+    note: "fixed price, unlimited revisions",
+    body: "Portfolio and business sites, Shopify and WooCommerce stores. I keep revising until you are happy.",
+    msg: "Hi Ali, I'd like a website or store for $120. Here is what I need:",
+  },
+  {
+    title: "AI agents and bots",
+    price: "Quoted",
+    note: "per project, before any work starts",
+    body: "Chatbots, WhatsApp bots, voice bots and agentic workflows built around your business.",
+    msg: "Hi Ali, I'd like an AI agent or bot. Here is what it should do:",
+  },
+  {
+    title: "Consultation call",
+    price: "$5",
+    note: "per 10 minutes",
+    body: "Talk through architecture, design or a problem you are stuck on, one to one.",
+    msg: "Hi Ali, I'd like to book a consultation call ($5 per 10 minutes). The topic is:",
+  },
+];
+
 const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
 
@@ -197,7 +222,7 @@ export default function World() {
 
       const scene = new THREE.Scene();
       scene.fog = new THREE.FogExp2(INK, 0.05);
-      const camera = new THREE.PerspectiveCamera(small ? 62 : 44, 1, 0.1, 140);
+      const camera = new THREE.PerspectiveCamera(small ? 76 : 44, 1, 0.1, 140);
 
       const disposables: { dispose: () => void }[] = [];
       const keep = <T extends { dispose: () => void }>(x: T) => {
@@ -437,7 +462,7 @@ export default function World() {
             }),
           ),
         );
-        const y = height / 2 - height * 0.026 + 0.05;
+        const y = height / 2 - height * 0.016 + 0.05;
         m.position.set(x, y, z);
         const r = new THREE.Mesh(
           geo,
@@ -731,29 +756,7 @@ export default function World() {
 
       // ---- stop 6: services, three plaques on slender stands
       platform(-5, -46, 2.9);
-      const offers = [
-        {
-          title: "Websites and online stores",
-          price: "$120",
-          note: "fixed price, unlimited revisions",
-          body: "Portfolio and business sites, Shopify and WooCommerce stores. I keep revising until you are happy.",
-          msg: "Hi Ali, I'd like a website or store for $120. Here is what I need:",
-        },
-        {
-          title: "AI agents and bots",
-          price: "Quoted",
-          note: "per project, before any work starts",
-          body: "Chatbots, WhatsApp bots, voice bots and agentic workflows built around your business.",
-          msg: "Hi Ali, I'd like an AI agent or bot. Here is what it should do:",
-        },
-        {
-          title: "Consultation call",
-          price: "$5",
-          note: "per 10 minutes",
-          body: "Talk through architecture, design or a problem you are stuck on, one to one.",
-          msg: "Hi Ali, I'd like to book a consultation call ($5 per 10 minutes). The topic is:",
-        },
-      ];
+      const offers = OFFERS;
       offers.forEach((o, i) => {
         const tex = paint(
           (c, w, h) => {
@@ -919,17 +922,29 @@ export default function World() {
         ndc.set(pointer.x, -pointer.y);
       };
       window.addEventListener("pointermove", onMove, { passive: true });
+      const hotMeshes = hots.map((h) => h.mesh);
       const ray = new THREE.Raycaster();
       ray.far = 14;
       let hovered: Hot | null = null;
       const onClick = (e: MouseEvent) => {
-        if (e.target === cv && hovered) hovered.act();
+        if (e.target !== cv) return;
+        ndc.set(
+          (e.clientX / window.innerWidth) * 2 - 1,
+          -((e.clientY / window.innerHeight) * 2 - 1),
+        );
+        ray.setFromCamera(ndc, camera);
+        const hit = ray.intersectObjects(hotMeshes, false)[0];
+        hots.find((q) => q.mesh === hit?.object)?.act();
       };
       window.addEventListener("click", onClick);
 
       const fit = () => {
-        renderer.setSize(window.innerWidth, window.innerHeight, false);
-        camera.aspect = window.innerWidth / window.innerHeight;
+        const w = window.innerWidth;
+        const h = window.innerHeight;
+        renderer.setSize(w, h, false);
+        camera.aspect = w / h;
+        // On a phone, draw the lower part of a taller frame: everything moves up, clear of the text.
+        if (small) camera.setViewOffset(w, h * 1.32, 0, h * 0.32, w, h);
         camera.updateProjectionMatrix();
       };
       window.addEventListener("resize", fit);
@@ -998,7 +1013,6 @@ export default function World() {
       const pos = new THREE.Vector3();
       const look = new THREE.Vector3();
       const drift = new THREE.Vector2();
-      const hotMeshes = hots.map((h) => h.mesh);
       let p = progress();
       let raf = 0;
       let prev = 0;
@@ -1187,10 +1201,14 @@ export default function World() {
   }, []);
 
   const panel =
-    "pointer-events-none fixed inset-x-5 bottom-8 z-10 max-w-xl opacity-0 [text-shadow:0_2px_22px_rgba(11,10,9,0.95)] sm:bottom-16 sm:left-[6vw] sm:right-auto";
+    "pointer-events-none fixed inset-x-0 bottom-24 z-10 px-5 opacity-0 [text-shadow:0_2px_22px_rgba(11,10,9,0.95)] sm:inset-x-auto sm:bottom-16 sm:left-[6vw] sm:max-w-xl sm:px-0";
   const lede = "mt-5 text-lg leading-relaxed text-fg-soft";
   const kicker = "mb-3 text-base text-accent";
-  const h2 = "lux-serif text-5xl sm:text-7xl";
+  const h2 = "lux-serif text-[2.6rem] sm:text-7xl";
+  const rail =
+    "-mx-5 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [text-shadow:none] sm:hidden";
+  const card =
+    "w-[74vw] shrink-0 snap-center rounded-md border border-line-strong bg-[#15120f]/90 p-4 text-left backdrop-blur-sm";
 
   return (
     <div ref={rootRef} className="dark relative bg-bg text-fg">
@@ -1281,10 +1299,28 @@ export default function World() {
 
       <section data-stop="skills" className={panel}>
         <h2 className={h2}>What I work with</h2>
-        <p className={lede}>
+        <p className={`${lede} hidden sm:block`}>
           Point at a panel to bring it forward. Click one and I&apos;ll tell you
           about it.
         </p>
+        <div className={rail}>
+          {SKILL_GROUPS.map((g) => (
+            <button
+              key={g.label}
+              type="button"
+              className={card}
+              onClick={() => say(g.say, { force: true })}
+            >
+              <span className="lux-serif block text-2xl">{g.label}</span>
+              <span className="mt-2 block text-sm leading-snug text-fg-soft">
+                {g.items.join(" · ")}
+              </span>
+              <span className="mt-3 block text-sm text-accent">
+                Tap to hear about it
+              </span>
+            </button>
+          ))}
+        </div>
       </section>
 
       <section data-stop="agents" className={panel}>
@@ -1318,15 +1354,53 @@ export default function World() {
 
       <section data-stop="services" className={panel}>
         <h2 className={h2}>Hire me directly</h2>
-        <p className={lede}>
+        <p className={`${lede} hidden sm:block`}>
           Three ways to work with me. Click a plaque to message me about it on
           WhatsApp.
         </p>
+        <div className={rail}>
+          {OFFERS.map((o) => (
+            <a
+              key={o.title}
+              className={card}
+              href={whatsappLink(o.msg)}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <span className="lux-serif block text-2xl">{o.title}</span>
+              <span className="lux-serif mt-2 block text-5xl text-accent">
+                {o.price}
+              </span>
+              <span className="block text-sm text-accent">{o.note}</span>
+              <span className="mt-3 block text-sm leading-snug text-fg-soft">
+                {o.body}
+              </span>
+              <span className="mt-3 block text-sm font-medium">
+                Message me on WhatsApp
+              </span>
+            </a>
+          ))}
+        </div>
       </section>
 
       <section data-stop="experience" className={panel}>
         <h2 className={h2}>Where I&apos;ve worked</h2>
         <p className={lede}>Six companies since 2018, most recent first.</p>
+        <div className={rail}>
+          {jobs.map((j) => (
+            <div key={j.company} className={card}>
+              <span className="block text-sm text-accent">
+                {j.period.replace("—", "to")}
+              </span>
+              <span className="lux-serif mt-1 block text-2xl">
+                {j.company.replace(" (formerly EdgeLabs)", "")}
+              </span>
+              <span className="mt-1 block text-sm text-fg-soft">
+                {j.role.replace(" · ", ", ")}
+              </span>
+            </div>
+          ))}
+        </div>
         <Link className="btn btn-quiet mt-6" href="/details#experience">
           Read what I did at each
         </Link>
@@ -1334,10 +1408,47 @@ export default function World() {
 
       <section data-stop="work" className={panel}>
         <h2 className={h2}>Selected work</h2>
-        <p className={lede}>
+        <p className={`${lede} hidden sm:block`}>
           Products with real users: AI assistants, marketplaces, healthcare
           platforms and creator tools. Click a plaque to open the live product.
         </p>
+        <div className={rail}>
+          {projects.map((pr) => {
+            const inner = (
+              <>
+                <span className="block text-sm text-accent">
+                  {pr.category.replace(" · ", ", ")}
+                </span>
+                <span className="lux-serif mt-1 block text-2xl">
+                  {pr.title}
+                </span>
+                <span className="mt-2 block text-sm leading-snug text-fg-soft">
+                  {pr.blurb}
+                </span>
+                <span className="mt-3 block text-sm font-medium">
+                  {pr.url && !pr.hideLink
+                    ? `Open ${pr.domain}`
+                    : "Private product"}
+                </span>
+              </>
+            );
+            return pr.url && !pr.hideLink ? (
+              <a
+                key={pr.title}
+                className={card}
+                href={pr.url}
+                target="_blank"
+                rel="noreferrer"
+              >
+                {inner}
+              </a>
+            ) : (
+              <div key={pr.title} className={card}>
+                {inner}
+              </div>
+            );
+          })}
+        </div>
         <Link className="btn btn-quiet mt-6" href="/details#projects">
           See all projects
         </Link>
@@ -1363,6 +1474,13 @@ export default function World() {
           <Link className="btn btn-quiet" href="/details">
             Full details
           </Link>
+          <a
+            className="btn btn-quiet md:hidden"
+            href="/Ali_Hassan_Resume.pdf"
+            download
+          >
+            Download résumé
+          </a>
         </div>
       </section>
 
