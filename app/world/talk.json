@@ -1,4 +1,9 @@
 {
+ "I work with Claude Code, Cursor and Codex every day, and I still review and test everything before it ships.": {
+  "who": "skills",
+  "pose": "show",
+  "src": "/world/talk/122d4296ef.mp4"
+ },
  "That's me. If you have a role or a product in mind, write to me, or message me on WhatsApp.": {
   "who": "contact",
   "pose": "chest",
@@ -23,6 +28,11 @@
   "who": "skills",
   "pose": "show",
   "src": "/world/talk/a44b7f6ebf.mp4"
+ },
+ "I build portfolio sites, business websites, and Shopify and WooCommerce stores.": {
+  "who": "skills",
+  "pose": "show",
+  "src": "/world/talk/b5bcbcf8d1.mp4"
  },
  "Hi, I'm Ali Hassan. I build the product, the backend it runs on, and the AI inside it. Scroll down and I will talk you through my work.": {
   "who": "arrival",
