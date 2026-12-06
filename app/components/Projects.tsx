@@ -12,7 +12,7 @@ type Project = {
   hideLink?: boolean;
 };
 
-const projects: Project[] = [
+export const projects: Project[] = [
   {
     title: "Miindset",
     blurb:

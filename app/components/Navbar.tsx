@@ -7,7 +7,6 @@ import ThemeToggle from "./ThemeToggle";
 import { SoundToggle } from "./SoundProvider";
 
 const links = [
-  { id: "story", label: "Tour" },
   { id: "about", label: "About" },
   { id: "skills", label: "Skills" },
   { id: "services", label: "Services" },
@@ -56,7 +55,7 @@ export default function Navbar() {
         aria-label="Main"
       >
         <Link
-          href="/#top"
+          href="/"
           className="font-display text-xl font-bold tracking-tight"
         >
           Ali Hassan
@@ -66,7 +65,7 @@ export default function Navbar() {
           {links.map((l) => (
             <li key={l.id}>
               <a
-                href={`/#${l.id}`}
+                href={`/details#${l.id}`}
                 aria-current={active === l.id ? "true" : undefined}
                 className={`text-[0.95rem] transition-colors hover:text-fg ${
                   active === l.id
@@ -79,12 +78,12 @@ export default function Navbar() {
             </li>
           ))}
           <li>
-            <a
-              href="/world"
+            <Link
+              href="/"
               className="text-[0.95rem] font-semibold text-accent transition-colors hover:text-fg"
             >
-              3D walk
-            </a>
+              Home
+            </Link>
           </li>
         </ul>
 
@@ -115,7 +114,7 @@ export default function Navbar() {
           {links.map((l) => (
             <li key={l.id} className="border-t border-line">
               <a
-                href={`/#${l.id}`}
+                href={`/details#${l.id}`}
                 onClick={() => setOpen(false)}
                 className="display block py-3 text-3xl"
               >
@@ -124,13 +123,13 @@ export default function Navbar() {
             </li>
           ))}
           <li className="border-t border-line pt-5 md:hidden">
-            <a
-              href="/world"
+            <Link
+              href="/"
               onClick={() => setOpen(false)}
               className="display block py-3 text-3xl text-accent"
             >
-              3D walk
-            </a>
+              Home
+            </Link>
             <a
               href="/Ali_Hassan_Resume.pdf"
               download

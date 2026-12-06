@@ -3,19 +3,24 @@
 import { useEffect, useState } from "react";
 import { Volume2 } from "lucide-react";
 import SectionHeader from "./SectionHeader";
-import { SKILL_GROUPS, askGuide } from "../story/content";
+import { SKILL_GROUPS } from "../story/content";
+import { useSound } from "./SoundProvider";
 
 export default function Skills() {
   // The row he is currently talking about.
   const [active, setActive] = useState<string | null>(null);
+  const { say } = useSound();
 
   useEffect(() => {
     const onRow = (e: Event) => {
-      const label = (e as CustomEvent<{ label: string | null }>).detail?.label ?? null;
+      const label =
+        (e as CustomEvent<{ label: string | null }>).detail?.label ?? null;
       setActive(label);
       if (!label) return;
       // Keep the row he is talking about on screen, without moving it if it already is.
-      const row = document.querySelector<HTMLElement>(`[data-skill="${label}"]`);
+      const row = document.querySelector<HTMLElement>(
+        `[data-skill="${label}"]`,
+      );
       const r = row?.getBoundingClientRect();
       if (r && (r.top < 90 || r.bottom > window.innerHeight - 140)) {
         row?.scrollIntoView({ block: "center", behavior: "smooth" });
@@ -26,11 +31,14 @@ export default function Skills() {
   }, []);
 
   return (
-    <section id="skills" className="section bg-surface dark:border-y dark:border-line">
+    <section
+      id="skills"
+      className="section bg-surface dark:border-y dark:border-line"
+    >
       <div className="container-x">
         <SectionHeader
           title="What I work with"
-          description="TypeScript across the stack, Python where it fits, and AI agents, bots and automation built on OpenAI, Vapi and Claude. I'll talk you through each row, or press Listen on the one you care about."
+          description="TypeScript across the stack, Python where it fits, and AI agents, bots and automation built on OpenAI, Vapi and Claude. Press Listen on a row to hear about it."
         />
         <dl>
           {SKILL_GROUPS.map((g) => (
@@ -41,14 +49,18 @@ export default function Skills() {
                 active === g.label ? "bg-sun text-on-sun" : ""
               }`}
             >
-              <dt className="font-display text-xl font-bold tracking-tight md:col-span-4">{g.label}</dt>
-              <dd className={`text-lg md:col-span-6 ${active === g.label ? "" : "text-fg-soft"}`}>
+              <dt className="font-display text-xl font-bold tracking-tight md:col-span-4">
+                {g.label}
+              </dt>
+              <dd
+                className={`text-lg md:col-span-6 ${active === g.label ? "" : "text-fg-soft"}`}
+              >
                 {g.items.join(", ")}
               </dd>
               <dd className="mt-2 md:col-span-2 md:mt-0 md:justify-self-end">
                 <button
                   type="button"
-                  onClick={() => askGuide(g.say, g.label)}
+                  onClick={() => say(g.say, { force: true })}
                   className={`btn btn-quiet !gap-2 !px-3 !py-2 !text-[0.95rem] ${active === g.label ? "!border-on-sun" : ""}`}
                   aria-label={`Listen to Ali on ${g.label}`}
                 >

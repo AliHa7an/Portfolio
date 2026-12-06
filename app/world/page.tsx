@@ -1,11 +1,6 @@
-import type { Metadata } from "next";
-import World from "./World";
+import { redirect } from "next/navigation";
 
-export const metadata: Metadata = {
-  title: "Ali Hassan — a walk through my work",
-  description: "An interactive 3D walk through Ali Hassan's skills and the kinds of AI and web systems he builds.",
-};
-
+/** The 3D walk began here as a prototype; it is the home page now. */
 export default function Page() {
-  return <World />;
+  redirect("/");
 }

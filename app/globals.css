@@ -9,42 +9,42 @@
   The one tinted surface ("sun") is ice blue by day and indigo by night.
 */
 :root {
-  --bg: #f3f4f6;
-  --bg-soft: #e9ebf0;
-  --surface: #ffffff;
-  --fg: #0f1a3a;
-  --fg-soft: #3b4663;
-  --muted: #68718a;
-  --line: rgba(15, 26, 58, 0.12);
-  --line-strong: rgba(15, 26, 58, 0.24);
-  --raised: #ffffff;
-  --accent: #2b4eff;
-  --sun: #dfe5ff;
-  --on-sun: #0f1a3a;
+  --bg: #f6f1e7;
+  --bg-soft: #ece5d6;
+  --surface: #fffdf8;
+  --fg: #1a1612;
+  --fg-soft: #4a4238;
+  --muted: #7a6f60;
+  --line: rgba(26, 22, 18, 0.12);
+  --line-strong: rgba(26, 22, 18, 0.26);
+  --raised: #fffdf8;
+  --accent: #8a6a2f;
+  --sun: #ece3d0;
+  --on-sun: #1a1612;
 
   --font-display: "Bricolage Grotesque Variable", "Arial Narrow", system-ui, sans-serif;
+  --font-serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
   --font-text: "Instrument Sans Variable", system-ui, sans-serif;
   --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
 /*
-  Dark is a night version of the same room, not an inversion: near-black ink
-  walls, raised navy surfaces, off-white type, and a cool periwinkle as the
-  only light source.
+  Night: onyx walls, smoked surfaces, ivory type, and champagne metal as the
+  only accent. No blues.
 */
 .dark {
-  --bg: #090c18;
-  --bg-soft: #0f1326;
-  --surface: #121733;
-  --raised: #1a2148;
-  --fg: #f4f5f8;
-  --fg-soft: #bcc3d8;
-  --muted: #8088a4;
-  --line: rgba(244, 245, 248, 0.1);
-  --line-strong: rgba(244, 245, 248, 0.22);
-  --accent: #a9b8ff;
-  --sun: #1d2869;
-  --on-sun: #f4f5f8;
+  --bg: #0b0a09;
+  --bg-soft: #12100d;
+  --surface: #161310;
+  --raised: #1d1915;
+  --fg: #f3ede2;
+  --fg-soft: #c2b8a6;
+  --muted: #8f8573;
+  --line: rgba(201, 168, 106, 0.16);
+  --line-strong: rgba(201, 168, 106, 0.36);
+  --accent: #c9a86a;
+  --sun: #1d1915;
+  --on-sun: #f3ede2;
 }
 
 @theme inline {
@@ -167,10 +167,10 @@ body {
 }
 .dark .btn-primary {
   background: var(--accent);
-  color: #0b1030;
+  color: #14110d;
 }
 .dark .btn-primary:hover {
-  background: #c3ceff;
+  background: #dcc089;
 }
 .btn-quiet {
   border: 1.5px solid var(--line-strong);
@@ -261,4 +261,28 @@ body {
   .btn-on-sun:hover {
     opacity: 0.88;
   }
+}
+
+/* The serif used for headings in the 3D walk. */
+.lux-serif {
+  font-family: var(--font-serif);
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 0.98;
+}
+
+/* Progress marks beside the 3D walk: a hairline that lengthens at the current stop. */
+.world-dot-mark {
+  display: block;
+  width: 14px;
+  height: 1px;
+  background: var(--fg-soft);
+  opacity: 0.5;
+  transition: width 0.4s ease, background 0.4s ease, opacity 0.4s ease;
+}
+.world-dot[data-on="1"] .world-dot-mark,
+.world-dot:hover .world-dot-mark {
+  width: 34px;
+  background: var(--accent);
+  opacity: 1;
 }

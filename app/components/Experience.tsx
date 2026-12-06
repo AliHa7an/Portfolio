@@ -9,7 +9,7 @@ type Job = {
   stack: string[];
 };
 
-const jobs: Job[] = [
+export const jobs: Job[] = [
   {
     company: "FourthD Inc.",
     role: "Full Stack Developer",

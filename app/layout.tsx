@@ -1,3 +1,4 @@
+import OffHome from "./components/OffHome";
 import type { Metadata } from "next";
 import "./globals.css";
 import Providers from "./providers";
@@ -36,7 +37,9 @@ export const metadata: Metadata = {
   authors: [{ name: "Ali Hassan", url: "https://github.com/AliHa7an" }],
   creator: "Ali Hassan",
   icons: {
-    icon: [{ url: "/favicon-avatar-64.png", type: "image/png", sizes: "64x64" }],
+    icon: [
+      { url: "/favicon-avatar-64.png", type: "image/png", sizes: "64x64" },
+    ],
     apple: "/apple-icon-avatar-180.png",
   },
   openGraph: {
@@ -49,18 +52,25 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary",
     title,
-    description: "Production web, mobile and AI systems. React, Next.js, NestJS, Python, AI agents.",
+    description:
+      "Production web, mobile and AI systems. React, Next.js, NestJS, Python, AI agents.",
   },
 };
 
-export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
+export default function RootLayout({
+  children,
+}: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en" className="h-full" suppressHydrationWarning>
       <body className="min-h-full bg-bg text-fg font-sans">
         <Providers>
-          <Navbar />
+          <OffHome>
+            <Navbar />
+          </OffHome>
           <main>{children}</main>
-          <Footer />
+          <OffHome>
+            <Footer />
+          </OffHome>
           <WhatsAppButton />
           <LazyExtras />
         </Providers>

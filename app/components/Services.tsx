@@ -43,7 +43,7 @@ export default function Services() {
             </a>
           </article>
 
-          <article className="rise flex flex-col rounded-[2rem] bg-[#0f1a3a] p-7 text-white dark:bg-raised dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(244,245,248,0.14)] md:p-10">
+          <article className="rise flex flex-col rounded-[2rem] bg-[#14110d] p-7 text-white dark:bg-raised dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(244,245,248,0.14)] md:p-10">
             <h3 className="display text-4xl md:text-5xl">AI agents and bots</h3>
             <p className="mt-6 flex items-baseline gap-3">
               <span className="display text-5xl md:text-6xl">Quoted per project</span>
@@ -55,7 +55,7 @@ export default function Services() {
             <ul className="mb-8 mt-6 space-y-2 text-lg">
               {ai.map((s) => (
                 <li key={s} className="flex items-start gap-3">
-                  <Check size={20} strokeWidth={3} className="mt-1 shrink-0 text-[#a9b8ff]" aria-hidden />
+                  <Check size={20} strokeWidth={3} className="mt-1 shrink-0 text-[#c9a86a]" aria-hidden />
                   {s}
                 </li>
               ))}
@@ -64,7 +64,7 @@ export default function Services() {
               href={whatsappLink("Hi Ali, I'd like a quote for an AI agent or bot. Here is what it should do:")}
               target="_blank"
               rel="noreferrer"
-              className="btn mt-auto self-start !bg-white !px-6 !py-4 !text-lg !text-[#0f1a3a] hover:!bg-[#e6eaff] md:mt-auto"
+              className="btn mt-auto self-start !bg-white !px-6 !py-4 !text-lg !text-[#14110d] hover:!bg-[#efe6d2] md:mt-auto"
             >
               <MessageCircle size={20} aria-hidden />
               Ask for a quote on WhatsApp
