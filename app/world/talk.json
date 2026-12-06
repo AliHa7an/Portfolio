@@ -9,6 +9,11 @@
   "pose": "show",
   "src": "/world/talk/88ce48837a.mp4"
  },
+ "I build AI agents, chatbots, WhatsApp bots and voice assistants. One sales assistant I built lifted lead qualification by more than twenty five percent.": {
+  "who": "skills",
+  "pose": "show",
+  "src": "/world/talk/927263a7c2.mp4"
+ },
  "This is my toolkit. Let me take you through it.": {
   "who": "skills",
   "pose": "show",
@@ -23,5 +28,10 @@
   "who": "arrival",
   "pose": "wave",
   "src": "/world/talk/ee3ad1f816.mp4"
+ },
+ "I set up AI workflows that run on a schedule and do the work themselves, with no manual steps.": {
+  "who": "skills",
+  "pose": "show",
+  "src": "/world/talk/f5bcd3ba9e.mp4"
  }
 }
