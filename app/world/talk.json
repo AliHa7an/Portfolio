@@ -1,4 +1,14 @@
 {
+ "That's me. If you have a role or a product in mind, write to me, or message me on WhatsApp.": {
+  "who": "contact",
+  "pose": "chest",
+  "src": "/world/talk/1f8676eb5e.mp4"
+ },
+ "This is my toolkit. Let me take you through it.": {
+  "who": "skills",
+  "pose": "show",
+  "src": "/world/talk/93967fc87a.mp4"
+ },
  "Hi, I'm Ali Hassan. I build the product, the backend it runs on, and the AI inside it. Scroll down and I will talk you through my work.": {
   "who": "arrival",
   "pose": "wave",
