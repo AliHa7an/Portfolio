@@ -55,7 +55,7 @@ export default function Hero() {
               className="absolute inset-0"
               speaking={speaking.active && (speaking.text === HERO_INTRO || (speaking.text ?? "").startsWith("My voice"))}
             />
-            <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-2xl bg-white/95 px-4 py-3 text-on-sun shadow-[0_8px_0_rgba(15,26,58,0.12)] md:inset-x-5 md:bottom-5">
+            <div className="absolute inset-x-4 bottom-4 flex items-center justify-between gap-3 rounded-2xl bg-white/95 px-4 py-3 text-[#0f1a3a] shadow-[0_8px_0_rgba(15,26,58,0.12)] md:inset-x-5 md:bottom-5">
               <p className="text-[0.95rem] font-medium leading-snug">
                 {voice ? "Click anywhere and I'll talk you through my work." : "Turn my voice on and I'll talk you through my work."}
               </p>
@@ -64,7 +64,7 @@ export default function Hero() {
                 onClick={toggleVoice}
                 aria-pressed={voice}
                 aria-label={voice ? "Mute my voice" : "Turn my voice on"}
-                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-on-sun text-white transition-transform duration-150 ease-out active:scale-95"
+                className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0f1a3a] text-white transition-transform duration-150 ease-out active:scale-95"
               >
                 {voice ? <Volume2 size={18} aria-hidden /> : <VolumeX size={18} aria-hidden />}
               </button>

@@ -143,7 +143,7 @@ export default function Projects() {
             const body = (
               <>
                 <div className="md:col-span-4">
-                  <h3 className="display text-3xl decoration-sun decoration-[5px] underline-offset-[6px] group-hover:underline md:text-4xl">
+                  <h3 className="display text-3xl decoration-accent decoration-[5px] underline-offset-[6px] group-hover:underline md:text-4xl">
                     {p.title}
                   </h3>
                   <p className="mt-2 text-muted">{p.category.replace(/ · /g, ", ")}</p>

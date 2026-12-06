@@ -29,7 +29,7 @@ type Palette = {
   soft: string;
   muted: string;
   sun: string;
-  /** Text colour on a yellow field; the same in both themes. */
+  /** Text colour on the tinted field. */
   onSun: string;
 };
 
@@ -40,7 +40,7 @@ const LIGHT: Palette = {
   fg: "#0f1a3a",
   soft: "#3b4663",
   muted: "#68718a",
-  sun: "#ffc933",
+  sun: "#dfe5ff",
   onSun: "#0f1a3a",
 };
 
@@ -51,8 +51,8 @@ const DARK: Palette = {
   fg: "#f4f5f8",
   soft: "#c3c9dd",
   muted: "#8a93b0",
-  sun: "#ffc933",
-  onSun: "#0f1a3a",
+  sun: "#2b3a8f",
+  onSun: "#f4f5f8",
 };
 
 const PaletteContext = React.createContext<{ C: Palette; dark: boolean }>({ C: LIGHT, dark: false });

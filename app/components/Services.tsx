@@ -36,7 +36,7 @@ export default function Services() {
               href={whatsappLink("Hi Ali, I'd like a website or store for $120. Here is what I need:")}
               target="_blank"
               rel="noreferrer"
-              className="btn mt-auto self-start !bg-on-sun !px-6 !py-4 !text-lg !text-white hover:!bg-[#1c2a55] md:mt-auto"
+              className="btn btn-on-sun mt-auto self-start !px-6 !py-4 !text-lg md:mt-auto"
             >
               <MessageCircle size={20} aria-hidden />
               Order on WhatsApp
@@ -55,7 +55,7 @@ export default function Services() {
             <ul className="mb-8 mt-6 space-y-2 text-lg">
               {ai.map((s) => (
                 <li key={s} className="flex items-start gap-3">
-                  <Check size={20} strokeWidth={3} className="mt-1 shrink-0 text-sun" aria-hidden />
+                  <Check size={20} strokeWidth={3} className="mt-1 shrink-0 text-[#a9b8ff]" aria-hidden />
                   {s}
                 </li>
               ))}
@@ -64,7 +64,7 @@ export default function Services() {
               href={whatsappLink("Hi Ali, I'd like a quote for an AI agent or bot. Here is what it should do:")}
               target="_blank"
               rel="noreferrer"
-              className="btn mt-auto self-start !bg-sun !px-6 !py-4 !text-lg !text-on-sun hover:!bg-[#ffd75e] md:mt-auto"
+              className="btn mt-auto self-start !bg-white !px-6 !py-4 !text-lg !text-[#0f1a3a] hover:!bg-[#e6eaff] md:mt-auto"
             >
               <MessageCircle size={20} aria-hidden />
               Ask for a quote on WhatsApp

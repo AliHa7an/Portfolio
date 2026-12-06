@@ -5,8 +5,8 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  Palette comes from the avatar: charcoal suit, navy tie, white shirt,
-  standing on one yellow field. Yellow is a surface, never a text colour.
+  Palette comes from his portrait: midnight suit, navy tie, white shirt.
+  The one tinted surface ("sun") is ice blue by day and indigo by night.
 */
 :root {
   --bg: #f3f4f6;
@@ -19,7 +19,7 @@
   --line-strong: rgba(15, 26, 58, 0.24);
   --raised: #ffffff;
   --accent: #2b4eff;
-  --sun: #ffc933;
+  --sun: #dfe5ff;
   --on-sun: #0f1a3a;
 
   --font-display: "Bricolage Grotesque Variable", "Arial Narrow", system-ui, sans-serif;
@@ -29,7 +29,7 @@
 
 /*
   Dark is a night version of the same room, not an inversion: near-black ink
-  walls, raised navy surfaces, warm off-white type, and the same yellow as the
+  walls, raised navy surfaces, off-white type, and a cool periwinkle as the
   only light source.
 */
 .dark {
@@ -42,7 +42,9 @@
   --muted: #8088a4;
   --line: rgba(244, 245, 248, 0.1);
   --line-strong: rgba(244, 245, 248, 0.22);
-  --accent: #ffc933;
+  --accent: #a9b8ff;
+  --sun: #1d2869;
+  --on-sun: #f4f5f8;
 }
 
 @theme inline {
@@ -164,11 +166,11 @@ body {
   background: color-mix(in oklab, var(--fg) 86%, var(--accent));
 }
 .dark .btn-primary {
-  background: var(--sun);
-  color: var(--on-sun);
+  background: var(--accent);
+  color: #0b1030;
 }
 .dark .btn-primary:hover {
-  background: #ffd75e;
+  background: #c3ceff;
 }
 .btn-quiet {
   border: 1.5px solid var(--line-strong);
@@ -248,4 +250,15 @@ body {
 }
 .dark .hero-panel {
   box-shadow: 0 0 0 1px rgba(142, 162, 255, 0.35), 0 40px 120px -40px rgba(92, 118, 255, 0.45);
+}
+
+/* A button sitting on the tinted surface: inverse of it in either theme. */
+@layer components {
+  .btn-on-sun {
+    background: var(--on-sun);
+    color: var(--sun);
+  }
+  .btn-on-sun:hover {
+    opacity: 0.88;
+  }
 }

@@ -18,8 +18,8 @@ type Framing = "bust" | "face";
 
 /** Where the camera looks (metres, y up) and from how far, per framing. */
 const SHOTS: Record<Framing, { y: number; dist: number }> = {
-  bust: { y: 1.47, dist: 1.72 },
-  face: { y: 1.625, dist: 0.86 },
+  bust: { y: 1.52, dist: 1.5 },
+  face: { y: 1.61, dist: 1.0 },
 };
 
 type Shape = Record<string, number>;
@@ -83,7 +83,7 @@ function load(): Promise<Loaded> {
       import("three/examples/jsm/loaders/GLTFLoader.js"),
       import("three/examples/jsm/utils/SkeletonUtils.js"),
     ]);
-    const gltf = await new GLTFLoader().loadAsync("/avatar/3d/ali.glb");
+    const gltf = await new GLTFLoader().loadAsync("/avatar/3d/ali-v2.glb");
     gltf.scene.traverse((o) => {
       const mesh = o as THREE_NS.Mesh;
       if (!mesh.isMesh) return;
@@ -93,7 +93,7 @@ function load(): Promise<Loaded> {
       m.transparent = false;
       m.depthWrite = true;
       const name = m.name;
-      m.roughness = name.includes("Eyeball") ? 0.12 : name.includes("Teeth") ? 0.35 : name === "outfit" ? 0.92 : 0.62;
+      m.roughness = name.includes("Eyeball") ? 0.12 : name.includes("Teeth") ? 0.35 : name === "outfit" ? 0.95 : 0.85;
     });
     return { THREE, scene: gltf.scene, clone: SkeletonUtils.clone };
   })();
@@ -153,21 +153,20 @@ export default function Avatar3D({
         return;
       }
       renderer.outputColorSpace = THREE.SRGBColorSpace;
-      renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.12;
+      renderer.toneMapping = THREE.NoToneMapping;
 
       const scene = new THREE.Scene();
       const model = lib.clone(lib.scene);
       scene.add(model);
 
-      scene.add(new THREE.HemisphereLight(0xdfe7ff, 0x1a1f33, 1.25));
-      const key = new THREE.DirectionalLight(0xfff1e0, 2.6);
+      scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f9c, 2.5));
+      const key = new THREE.DirectionalLight(0xfff4ea, 0.9);
       key.position.set(1.2, 2.6, 2.4);
       scene.add(key);
-      const fill = new THREE.DirectionalLight(0xbfd0ff, 0.9);
+      const fill = new THREE.DirectionalLight(0xdfe6ff, 0.35);
       fill.position.set(-2, 1.6, 1.4);
       scene.add(fill);
-      const rim = new THREE.DirectionalLight(0x8fa8ff, 2.2);
+      const rim = new THREE.DirectionalLight(0x9fb4ff, 1.4);
       rim.position.set(-0.8, 2.2, -2.4);
       scene.add(rim);
 
@@ -349,17 +348,17 @@ export default function Avatar3D({
     <div ref={box} className={`overflow-hidden ${className}`}>
       {/* eslint-disable-next-line @next/next/no-img-element */}
       <img
-        src={framing === "face" ? "/avatar/3d/face.webp" : "/avatar/3d/bust.webp"}
+        src={framing === "face" ? "/avatar/3d/face-v2.webp" : "/avatar/3d/bust-v2.webp"}
         alt="3D avatar of Ali Hassan"
         draggable={false}
-        className="absolute inset-0 h-full w-full object-cover object-top transition-opacity duration-500 ease-out"
-        style={{ opacity: ready ? 0 : 1 }}
+        className="absolute inset-0 h-full w-full object-cover object-top"
+        style={{ visibility: ready ? "hidden" : "visible" }}
       />
       <canvas
         ref={canvas}
         aria-hidden
-        className="absolute inset-0 h-full w-full transition-opacity duration-500 ease-out"
-        style={{ opacity: ready ? 1 : 0 }}
+        className="absolute inset-0 h-full w-full"
+        style={{ visibility: ready ? "visible" : "hidden" }}
       />
     </div>
   );

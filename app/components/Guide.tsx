@@ -224,7 +224,7 @@ function GuideBody({
         className="pointer-events-auto mb-4 h-16 w-16 overflow-hidden rounded-full border-[3px] border-fg shadow-[0_6px_0_rgba(15,26,58,0.18)] transition-transform duration-150 ease-out hover:-translate-y-0.5 active:scale-95"
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img src="/avatar/3d/face.webp" alt="" draggable={false} className="avatar-stage h-full w-full object-cover" />
+        <img src="/avatar/3d/face-v2.webp" alt="" draggable={false} className="avatar-stage h-full w-full object-cover" />
       </button>
     );
   }

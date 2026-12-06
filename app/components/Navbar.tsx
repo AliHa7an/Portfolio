@@ -60,7 +60,7 @@ export default function Navbar() {
                 href={`#${l.id}`}
                 aria-current={active === l.id ? "true" : undefined}
                 className={`text-[0.95rem] transition-colors hover:text-fg ${
-                  active === l.id ? "text-fg font-semibold underline decoration-sun decoration-[3px] underline-offset-[7px]" : "text-fg-soft"
+                  active === l.id ? "text-fg font-semibold underline decoration-accent decoration-[3px] underline-offset-[7px]" : "text-fg-soft"
                 }`}
               >
                 {l.label}
