@@ -15,7 +15,7 @@ export default function Services() {
         />
 
         <div className="grid gap-6 lg:grid-cols-2">
-          <article className="rise flex flex-col rounded-[2rem] bg-sun p-7 text-on-sun md:p-10">
+          <article className="rise flex flex-col rounded-md border border-line-strong bg-sun p-7 text-on-sun md:p-10">
             <h3 className="display text-4xl md:text-5xl">Websites and online stores</h3>
             <p className="mt-6 flex items-baseline gap-3">
               <span className="display text-7xl md:text-8xl">$120</span>
@@ -43,7 +43,7 @@ export default function Services() {
             </a>
           </article>
 
-          <article className="rise flex flex-col rounded-[2rem] bg-[#14110d] p-7 text-white dark:bg-raised dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(244,245,248,0.14)] md:p-10">
+          <article className="rise flex flex-col rounded-md border border-line-strong bg-[#14110d] p-7 text-white dark:bg-raised dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(244,245,248,0.14)] md:p-10">
             <h3 className="display text-4xl md:text-5xl">AI agents and bots</h3>
             <p className="mt-6 flex items-baseline gap-3">
               <span className="display text-5xl md:text-6xl">Quoted per project</span>
@@ -72,7 +72,7 @@ export default function Services() {
           </article>
         </div>
 
-        <article className="rise raised mt-6 grid gap-x-10 gap-y-6 rounded-[2rem] p-7 md:p-10 lg:grid-cols-12 lg:items-center">
+        <article className="rise raised mt-6 grid gap-x-10 gap-y-6 rounded-md border border-line-strong p-7 md:p-10 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7">
             <h3 className="display text-4xl md:text-5xl">Talk a problem through with me</h3>
             <p className="mt-4 max-w-[58ch] text-lg text-fg-soft">

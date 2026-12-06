@@ -1,5 +1,7 @@
+@import "@fontsource/cormorant-garamond/500.css";
+@import "@fontsource/cormorant-garamond/600.css";
+@import "@fontsource/cormorant-garamond/700.css";
 @import "tailwindcss";
-@import "@fontsource-variable/bricolage-grotesque/wdth.css";
 @import "@fontsource-variable/instrument-sans";
 
 @custom-variant dark (&:where(.dark, .dark *));
@@ -22,8 +24,8 @@
   --sun: #ece3d0;
   --on-sun: #1a1612;
 
-  --font-display: "Bricolage Grotesque Variable", "Arial Narrow", system-ui, sans-serif;
   --font-serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
+  --font-display: var(--font-serif);
   --font-text: "Instrument Sans Variable", system-ui, sans-serif;
   --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
@@ -100,13 +102,12 @@ body {
 }
 
 @layer components {
-/* Display type: tight, heavy, slightly condensed. */
+/* Display type: a high-contrast serif, set large and close. */
 .display {
   font-family: var(--font-display);
-  font-weight: 700;
-  font-stretch: 88%;
-  letter-spacing: -0.025em;
-  line-height: 0.98;
+  font-weight: 600;
+  letter-spacing: -0.012em;
+  line-height: 1;
   text-wrap: balance;
 }
 
@@ -143,9 +144,10 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 0.6rem;
-  border-radius: 0.75rem;
-  padding: 0.8rem 1.2rem;
-  font-weight: 600;
+  border-radius: 0.3rem;
+  padding: 0.85rem 1.45rem;
+  font-weight: 500;
+  letter-spacing: 0.015em;
   font-size: 1rem;
   line-height: 1.2;
   /* Fast ease-out on transform and colour only: feels instant, never floaty. */
@@ -173,7 +175,7 @@ body {
   background: #dcc089;
 }
 .btn-quiet {
-  border: 1.5px solid var(--line-strong);
+  border: 1px solid var(--line-strong);
   color: var(--fg);
 }
 .btn-quiet:hover {
@@ -188,7 +190,8 @@ body {
   background: var(--raised);
 }
 .dark .raised {
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.07), 0 0 0 1px var(--line);
+  background: linear-gradient(180deg, #1f1a15 0%, #15120e 100%);
+  box-shadow: inset 0 1px 0 rgba(243, 237, 226, 0.06), 0 0 0 1px var(--line-strong), 0 30px 80px -40px rgba(0, 0, 0, 0.8);
 }
 }
 
@@ -285,4 +288,17 @@ body {
   width: 34px;
   background: var(--accent);
   opacity: 1;
+}
+
+/* The written record: gallery walls, with a hairline between rooms. */
+.details-page {
+  background:
+    radial-gradient(70rem 36rem at 50% -8rem, rgba(201, 168, 106, 0.1), transparent 70%),
+    var(--bg);
+}
+.details-page .section + .section {
+  border-top: 1px solid var(--line);
+}
+.details-page .section {
+  background: transparent;
 }

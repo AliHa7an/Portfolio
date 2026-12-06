@@ -1,15 +1,15 @@
 "use client";
 
-import "@fontsource/cormorant-garamond/500.css";
-import "@fontsource/cormorant-garamond/600.css";
 import Link from "next/link";
 import { useEffect, useRef } from "react";
 import type * as THREE_NS from "three";
 import { jobs } from "../components/Experience";
 import { projects } from "../components/Projects";
-import { SoundToggle } from "../components/SoundProvider";
-import { SKILL_GROUPS, whatsappLink } from "../story/content";
-import { speak, unlockAudio } from "../story/speech";
+import { SoundToggle, useSound } from "../components/SoundProvider";
+import { GUIDE_LINES, SKILL_GROUPS, whatsappLink } from "../story/content";
+import { speech } from "../story/speech";
+import headsJson from "./heads.json";
+import talkJson from "./talk.json";
 
 /**
  * The home page: a walk through Ali's work. One continuous 3D scene sits
@@ -109,6 +109,21 @@ const IVORY = 0xf3ede2;
 const SERIF = '"Cormorant Garamond", Georgia, serif';
 const TEXT = '"Instrument Sans Variable", system-ui, sans-serif';
 
+/** Where each pose's head sits in its picture (0..1), and the lip-matched clips for spoken lines. */
+const HEADS = headsJson as Record<
+  string,
+  { x: number; y: number; w: number; h: number }
+>;
+const TALK = talkJson as Record<
+  string,
+  { who: string; pose: string; src: string }
+>;
+/** Lines he says by himself on reaching a stop, when voice is on. */
+const NARRATE: Record<string, string> = {
+  skills: GUIDE_LINES.skills,
+  contact: GUIDE_LINES.contact,
+};
+
 const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
 
@@ -118,6 +133,12 @@ export default function World() {
   const trackRef = useRef<HTMLDivElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const veilRef = useRef<HTMLDivElement>(null);
+
+  const { say } = useSound();
+  const sayRef = useRef(say);
+  useEffect(() => {
+    sayRef.current = say;
+  }, [say]);
 
   useEffect(() => {
     const cv = canvasRef.current;
@@ -384,11 +405,26 @@ export default function World() {
 
       // ---- Ali: a standing cut-out that faces the camera, with a faint reflection in the floor
       const loader = new THREE.TextureLoader();
-      const people: { m: THREE_NS.Mesh; r: THREE_NS.Mesh }[] = [];
-      const ali = (pose: string, x: number, z: number, height = 1.86) => {
+      type Person = {
+        id: string;
+        m: THREE_NS.Mesh;
+        r: THREE_NS.Mesh;
+        head: THREE_NS.Mesh | null;
+        video: HTMLVideoElement | null;
+        src: string;
+      };
+      const people: Person[] = [];
+      const ali = (
+        id: string,
+        pose: string,
+        x: number,
+        z: number,
+        height = 1.86,
+      ) => {
         const tex = keep(loader.load(`/world/ali-${pose}.webp`));
         tex.colorSpace = THREE.SRGBColorSpace;
-        const geo = keep(new THREE.PlaneGeometry(height * 0.6, height));
+        const width = height * 0.6;
+        const geo = keep(new THREE.PlaneGeometry(width, height));
         const m = new THREE.Mesh(
           geo,
           keep(
@@ -418,7 +454,41 @@ export default function World() {
         r.scale.y = -1;
         r.position.set(x, -y + 0.1, z);
         scene.add(m, r);
-        people.push({ m, r });
+
+        // His head, as a small video laid exactly over the still, shown only while he speaks.
+        let head: THREE_NS.Mesh | null = null;
+        let video: HTMLVideoElement | null = null;
+        const rect = HEADS[pose];
+        if (rect) {
+          video = document.createElement("video");
+          video.muted = true;
+          video.playsInline = true;
+          video.preload = "auto";
+          const vt = keep(new THREE.VideoTexture(video));
+          vt.colorSpace = THREE.SRGBColorSpace;
+          const mask = keep(loader.load(`/world/talk/mask-${pose}.png`));
+          head = new THREE.Mesh(
+            keep(new THREE.PlaneGeometry(width * rect.w, height * rect.h)),
+            keep(
+              new THREE.MeshBasicMaterial({
+                map: vt,
+                alphaMap: mask,
+                transparent: true,
+                depthWrite: false,
+                fog: false,
+                toneMapped: false,
+              }),
+            ),
+          );
+          head.position.set(
+            (rect.x + rect.w / 2 - 0.5) * width,
+            (0.5 - rect.y - rect.h / 2) * height,
+            0.004,
+          );
+          head.visible = false;
+          m.add(head);
+        }
+        people.push({ id, m, r, head, video, src: "" });
       };
 
       // ---- things that come forward under the pointer and do something when clicked
@@ -447,11 +517,11 @@ export default function World() {
 
       // ---- stop 1: arrival
       platform(0.9, 0, 1.25);
-      ali("wave", 0.9, 0);
+      ali("arrival", "wave", 0.9, 0);
 
       // ---- stop 2: skills, a curved wall of smoked-glass panels he presents
       platform(-9, -10, 2.4);
-      ali("present", -7.4, -6.9);
+      ali("skills", "show", -7.4, -6.9);
       SKILL_GROUPS.forEach((g, i) => {
         const tex = paint(
           (c, w, h) => {
@@ -484,8 +554,7 @@ export default function World() {
         mesh.lookAt(face);
         scene.add(mesh);
         hot(mesh, face, 0.7, () => {
-          unlockAudio();
-          speak(g.say);
+          sayRef.current(g.say, { force: true });
         });
       });
 
@@ -837,7 +906,7 @@ export default function World() {
 
       // ---- stop 9: contact
       platform(0.9, -82, 1.25);
-      ali("chest", 0.9, -82);
+      ali("contact", "chest", 0.9, -82);
 
       // ---- interaction
       const pointer = new THREE.Vector2(0, 0);
@@ -935,6 +1004,7 @@ export default function World() {
       let prev = 0;
       let t = 0;
       let shown = false;
+      const told = new Set<string>();
 
       const frame = (now: number) => {
         raf = requestAnimationFrame(frame);
@@ -964,13 +1034,49 @@ export default function World() {
         camera.lookAt(look.x + drift.x * 0.14, look.y, look.z);
 
         // Ali faces the camera and breathes
-        for (const { m, r } of people) {
+        const sp = speech.get();
+        const clip = sp.active && sp.text ? TALK[sp.text] : undefined;
+        for (const who of people) {
+          const { m, r, head, video } = who;
           const yaw = Math.atan2(
             camera.position.x - m.position.x,
             camera.position.z - m.position.z,
           );
           m.rotation.y = r.rotation.y = yaw;
           m.scale.y = 1 + Math.sin(t * 1.4) * 0.004;
+          if (!head || !video) continue;
+          // while he says a line that has a clip, his head plays it in step with the audio
+          const mine = clip && clip.who === who.id ? clip.src : "";
+          if (mine !== who.src) {
+            who.src = mine;
+            if (mine) {
+              video.src = mine;
+              video.currentTime = Math.max(0, sp.t ?? 0);
+              video.play().catch(() => {});
+            } else video.pause();
+          } else if (
+            mine &&
+            sp.t !== undefined &&
+            video.readyState >= 2 &&
+            Math.abs(video.currentTime - sp.t) > 0.16
+          ) {
+            video.currentTime = sp.t;
+          }
+          head.visible =
+            Boolean(mine) && video.readyState >= 3 && video.currentTime > 0.04;
+        }
+
+        // he introduces a stop himself, once, when voice is on
+        for (const s of STOPS) {
+          const line = NARRATE[s.id];
+          if (
+            line &&
+            !told.has(s.id) &&
+            Math.abs(p - s.p) < 0.012 &&
+            !sp.active
+          ) {
+            if (sayRef.current(line)) told.add(s.id);
+          }
         }
 
         // panels and plaques come forward under the pointer
@@ -1063,6 +1169,10 @@ export default function World() {
         window.removeEventListener("click", onClick);
         window.removeEventListener("resize", fit);
         root.removeEventListener("click", onJump);
+        for (const who of people) {
+          who.video?.pause();
+          who.video?.removeAttribute("src");
+        }
         for (const d of disposables) d.dispose();
         renderer.dispose();
       };

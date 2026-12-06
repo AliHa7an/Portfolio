@@ -14,7 +14,7 @@ export const metadata: Metadata = {
 /** The written record: every section in full, for readers who want the detail. */
 export default function Details() {
   return (
-    <div className="pt-20">
+    <div className="details-page pt-20">
       <About />
       <Skills />
       <Services />

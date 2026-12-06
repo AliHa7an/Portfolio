@@ -13,7 +13,7 @@ export default function Contact() {
   return (
     <section id="contact" className="section">
       <div className="container-x">
-        <div className="rounded-[2rem] bg-sun px-6 py-12 text-on-sun md:px-14 md:py-20">
+        <div className="rounded-md border border-line-strong bg-sun px-6 py-12 text-on-sun md:px-14 md:py-20">
           <h2 className="display max-w-4xl text-[clamp(2.5rem,6.4vw,5.25rem)]">
             Have a role or a product in mind? Write to me.
           </h2>
