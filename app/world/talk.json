@@ -4,10 +4,20 @@
   "pose": "chest",
   "src": "/world/talk/1f8676eb5e.mp4"
  },
+ "On the back end I use Node, NestJS and the MERN stack, with Python and FastAPI where it fits.": {
+  "who": "skills",
+  "pose": "show",
+  "src": "/world/talk/88ce48837a.mp4"
+ },
  "This is my toolkit. Let me take you through it.": {
   "who": "skills",
   "pose": "show",
   "src": "/world/talk/93967fc87a.mp4"
+ },
+ "On the front end I build with React and Next.js, and React Native for mobile apps, all in TypeScript.": {
+  "who": "skills",
+  "pose": "show",
+  "src": "/world/talk/a44b7f6ebf.mp4"
  },
  "Hi, I'm Ali Hassan. I build the product, the backend it runs on, and the AI inside it. Scroll down and I will talk you through my work.": {
   "who": "arrival",
