@@ -487,6 +487,9 @@ export default function World() {
         if (rect) {
           video = document.createElement("video");
           video.muted = true;
+          video.loop = Boolean(
+            new URLSearchParams(location.search).get("talk"),
+          );
           video.playsInline = true;
           video.preload = "auto";
           const vt = keep(new THREE.VideoTexture(video));
@@ -1019,6 +1022,11 @@ export default function World() {
       let t = 0;
       let shown = false;
       const told = new Set<string>();
+      // ?talk=arrival plays that avatar's first clip on a loop (used to check the head lines up).
+      const forcedWho = new URLSearchParams(location.search).get("talk");
+      const forced = forcedWho
+        ? Object.values(TALK).find((c) => c.who === forcedWho)
+        : undefined;
 
       const frame = (now: number) => {
         raf = requestAnimationFrame(frame);
@@ -1049,7 +1057,8 @@ export default function World() {
 
         // Ali faces the camera and breathes
         const sp = speech.get();
-        const clip = sp.active && sp.text ? TALK[sp.text] : undefined;
+        const clip =
+          forced ?? (sp.active && sp.text ? TALK[sp.text] : undefined);
         for (const who of people) {
           const { m, r, head, video } = who;
           const yaw = Math.atan2(
