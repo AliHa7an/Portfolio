@@ -9,10 +9,20 @@
   "pose": "chest",
   "src": "/world/talk/1f8676eb5e.mp4"
  },
+ "For data I use PostgreSQL, MongoDB, Supabase and Redis, and I tune schemas for heavy read traffic.": {
+  "who": "skills",
+  "pose": "show",
+  "src": "/world/talk/86799fef14.mp4"
+ },
  "On the back end I use Node, NestJS and the MERN stack, with Python and FastAPI where it fits.": {
   "who": "skills",
   "pose": "show",
   "src": "/world/talk/88ce48837a.mp4"
+ },
+ "I run things on AWS and Azure with Docker, and pipelines that deploy in under fifteen minutes.": {
+  "who": "skills",
+  "pose": "show",
+  "src": "/world/talk/8cfa319d16.mp4"
  },
  "I build AI agents, chatbots, WhatsApp bots and voice assistants. One sales assistant I built lifted lead qualification by more than twenty five percent.": {
   "who": "skills",
