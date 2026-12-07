@@ -164,14 +164,32 @@ const RIG: Record<
   ],
   chest: [],
 };
-/** The room's air and horizon glow, stop by stop: onyx, emerald, aubergine, cognac, oxblood. */
+/** The hall's air and the glow behind the far skyline, stop by stop: obsidian, umber and ember, all torch-warm. */
 const AIR = [
-  0x0b0a09, 0x0a1411, 0x140d17, 0x180f0a, 0x0d0c0b, 0x180a0d, 0x0a1310,
-  0x130d16, 0x0b0a09,
+  0x0c0a07, 0x130d08, 0x160c07, 0x110e0a, 0x0e0c09, 0x170b07, 0x130d08,
+  0x110c08, 0x0c0a07,
 ];
 const GLOW = [
-  0xc9a86a, 0x9dbb9a, 0xc79ad0, 0xe0a060, 0xd8cdb8, 0xd98a8a, 0x9dbb9a,
-  0xc7a0d6, 0xc9a86a,
+  0xd9a55a, 0xc98a45, 0xe0b070, 0xcf7f45, 0xd8b987, 0xc9703f, 0xd9a55a,
+  0xc98a45, 0xd9a55a,
+];
+const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
+/** What the engraved tablets along the walk record. Every one is a fact about his work. */
+const RECORD: [string, string][] = [
+  ["7 years", "building software for clients, since 2018"],
+  ["11 products", "shipped and used by real people"],
+  ["6 companies", "engineering teams I have worked in"],
+  ["4 continents", "where my clients are"],
+  ["5+ years", "of React Native apps on iOS and Android"],
+  ["Voice AI", "OpenAI and Vapi assistants in production"],
+  ["5+ years", "of test-driven development"],
+  ["AWS, Azure", "the clouds I deploy and run on"],
+  ["GraphQL", "three to four years of APIs in production"],
+  ["Discovery", "I lead the technical call with the client"],
+  ["Agentic coding", "Claude Code, Cursor and Codex, every day"],
+  ["BS Computer Science", "Quaid-i-Azam University, Islamabad"],
+  ["Supabase", "auth, data and realtime, hands on"],
+  ["12 PM to 12 AM", "Pakistan time, the hours I am reachable"],
 ];
 
 export default function World() {
@@ -999,7 +1017,7 @@ export default function World() {
       platform(0.9, -82, 1.25);
       ali("contact", "chest", 0.9, -82);
 
-      // ---- the hall itself: veined floor, colonnade, gateways, chandeliers, sculpture, horizon
+      // ---- the hall itself: veined floor, colonnade, inscribed gates, braziers, tablets of record, a far skyline
       const veins = paint(
         (c, w, h) => {
           c.fillStyle = "#4c4c4c";
@@ -1070,7 +1088,22 @@ export default function World() {
         return true;
       };
 
-      // a colonnade of fluted onyx columns with champagne collars
+      // a colonnade of fluted sandstone columns on square bases
+      const sand = keep(
+        new THREE.MeshStandardMaterial({
+          color: 0x4a3a2a,
+          metalness: 0.05,
+          roughness: 0.78,
+          flatShading: true,
+        }),
+      );
+      const bronze = keep(
+        new THREE.MeshStandardMaterial({
+          color: 0x8a5a2b,
+          metalness: 1,
+          roughness: 0.38,
+        }),
+      );
       const colAt: [number, number][] = [];
       for (let n = 0; n <= 44; n++) {
         const q = walk.getPoint(n / 44);
@@ -1079,7 +1112,7 @@ export default function World() {
           const x = q.x + tan.z * side * 8.2;
           const z = q.z - tan.x * side * 8.2;
           if (
-            clear(x, z, 3.4, 5.2) &&
+            clear(x, z, 4.6, 6.5) &&
             colAt.every((c) => Math.hypot(c[0] - x, c[1] - z) > 5.5)
           )
             colAt.push([x, z]);
@@ -1087,237 +1120,341 @@ export default function World() {
       }
       const colH = 15;
       const shafts = new THREE.InstancedMesh(
-        keep(new THREE.CylinderGeometry(0.4, 0.46, colH, 18, 1)),
-        keep(
-          new THREE.MeshStandardMaterial({
-            color: 0x1d1915,
-            metalness: 0.55,
-            roughness: 0.36,
-            flatShading: true,
-          }),
-        ),
+        keep(new THREE.CylinderGeometry(0.4, 0.47, colH, 18, 1)),
+        sand,
+        colAt.length,
+      );
+      const bases = new THREE.InstancedMesh(
+        keep(new THREE.BoxGeometry(1.2, 0.36, 1.2)),
+        sand,
         colAt.length,
       );
       const collars = new THREE.InstancedMesh(
-        keep(new THREE.CylinderGeometry(0.56, 0.56, 0.1, 32)),
-        gold,
-        colAt.length * 3,
+        keep(new THREE.CylinderGeometry(0.52, 0.52, 0.09, 32)),
+        bronze,
+        colAt.length,
       );
       const mx = new THREE.Matrix4();
       colAt.forEach(([x, z], n) => {
         shafts.setMatrixAt(n, mx.makeTranslation(x, colH / 2, z));
-        collars.setMatrixAt(n * 3, mx.makeTranslation(x, 0.05, z));
-        collars.setMatrixAt(n * 3 + 1, mx.makeTranslation(x, 0.42, z));
-        collars.setMatrixAt(n * 3 + 2, mx.makeTranslation(x, colH - 0.6, z));
+        bases.setMatrixAt(n, mx.makeTranslation(x, 0.18, z));
+        collars.setMatrixAt(n, mx.makeTranslation(x, 0.5, z));
       });
-      scene.add(shafts, collars);
+      scene.add(shafts, bases, collars);
 
-      // slender champagne gateways the camera passes under between stops
-      const arcGeo = keep(
-        new THREE.TorusGeometry(6.4, 0.018, 10, 140, Math.PI),
-      );
-      const arcGeo2 = keep(
-        new THREE.TorusGeometry(6.9, 0.009, 8, 140, Math.PI),
-      );
-      for (let n = 1; n < STOPS.length - 1; n++) {
-        const at = (n + 0.5) / (STOPS.length - 1);
-        const q = camRoute.getPoint(at);
-        const tan = camRoute.getTangent(at);
-        for (const g of [arcGeo, arcGeo2]) {
-          const arc = new THREE.Mesh(g, gold);
-          arc.position.set(q.x, 0, q.z);
-          arc.rotation.y = Math.atan2(tan.x, tan.z);
-          scene.add(arc);
+      // stone gates between stops, each inscribed with the chapter it opens
+      const pillarGeo = keep(new THREE.BoxGeometry(0.8, 5.6, 0.8));
+      const lintelGeo = keep(new THREE.BoxGeometry(10.4, 0.9, 0.9));
+      const inlayGeo = keep(new THREE.BoxGeometry(10.4, 0.03, 0.92));
+      for (let n = 0; n < STOPS.length - 1; n++) {
+        // stand it where neither pillar blocks a view of an exhibit
+        let q = camRoute.getPoint(0);
+        let tan = camRoute.getTangent(0);
+        let half = 0;
+        search: for (const f of [0.5, 0.42, 0.58, 0.34, 0.66]) {
+          const at = (n + f) / (STOPS.length - 1);
+          q = camRoute.getPoint(at);
+          tan = camRoute.getTangent(at);
+          for (const hw of [4.8, 6, 7.2]) {
+            if (
+              [-1, 1].every((sd) =>
+                clear(q.x + tan.z * sd * hw, q.z - tan.x * sd * hw, 3.5, 4.5),
+              )
+            ) {
+              half = hw;
+              break search;
+            }
+          }
         }
+        if (!half) continue;
+        const gate = new THREE.Group();
+        gate.position.set(q.x, 0, q.z);
+        gate.rotation.y = Math.atan2(tan.x, tan.z);
+        for (const side of [-1, 1]) {
+          const pillar = new THREE.Mesh(pillarGeo, sand);
+          pillar.position.set(side * half, 2.8, 0);
+          gate.add(pillar);
+        }
+        const lintel = new THREE.Mesh(lintelGeo, sand);
+        lintel.position.y = 6.05;
+        lintel.scale.x = (half * 2 + 1.2) / 10.4;
+        const inlay = new THREE.Mesh(inlayGeo, gold);
+        inlay.position.y = 5.58;
+        inlay.scale.x = lintel.scale.x;
+        const name = plaque(
+          paint(
+            (c, w, h) => {
+              c.textBaseline = "middle";
+              c.textAlign = "center";
+              c.fillStyle = "#c9a86a";
+              c.font = `500 64px ${SERIF}`;
+              const label = STOPS[n + 1].label;
+              const numeral = ROMAN[n + 1];
+              const gap = 46;
+              c.font = `600 86px ${SERIF}`;
+              const lw = c.measureText(label).width;
+              c.font = `500 64px ${SERIF}`;
+              const nw = c.measureText(numeral).width;
+              const x0 = (w - (nw + gap * 2 + lw)) / 2;
+              c.fillText(numeral, x0 + nw / 2, h / 2 + 4);
+              c.fillRect(x0 + nw + gap - 1, h * 0.24, 2, h * 0.52);
+              c.fillStyle = "#f3ede2";
+              c.font = `600 86px ${SERIF}`;
+              c.fillText(label, x0 + nw + gap * 2 + lw / 2, h / 2 + 2);
+            },
+            1024,
+            128,
+          ),
+          5.6,
+          0.7,
+        );
+        name.position.set(0, 6.05, -0.46);
+        name.rotation.y = Math.PI;
+        gate.add(lintel, inlay, name);
+        scene.add(gate);
       }
 
-      // over each stop: a slow ring chandelier, a pool of warm light and a faint shaft
-      const shaftTex = paint(
-        (c, w, h) => {
-          const g = c.createLinearGradient(0, 0, 0, h);
-          g.addColorStop(0, "rgba(255,255,255,0.9)");
-          g.addColorStop(1, "rgba(255,255,255,0)");
-          c.fillStyle = g;
-          c.fillRect(0, 0, w, h);
+      // a Greek-key band inlaid in the floor round each stop
+      const keyTex = paint(
+        (c, w) => {
+          c.strokeStyle = "rgba(201,168,106,0.9)";
+          c.lineWidth = 2.2;
+          c.lineJoin = "miter";
+          const units = 84;
+          const r0 = w * 0.445;
+          const r1 = w * 0.492;
+          const at = (u: number, v: number, k: number) => {
+            const a = ((k + u) / units) * Math.PI * 2;
+            const r = r1 - (r1 - r0) * v;
+            return [w / 2 + Math.cos(a) * r, w / 2 + Math.sin(a) * r] as const;
+          };
+          for (const r of [r0 - 5, r1 + 5]) {
+            c.beginPath();
+            c.arc(w / 2, w / 2, r, 0, Math.PI * 2);
+            c.stroke();
+          }
+          const path: [number, number][] = [
+            [0, 0],
+            [0, 1],
+            [0.8, 1],
+            [0.8, 0.3],
+            [0.4, 0.3],
+            [0.4, 0.66],
+          ];
+          for (let k = 0; k < units; k++) {
+            c.beginPath();
+            path.forEach(([u, v], n) => {
+              const [x, y] = at(u, v, k);
+              if (n) c.lineTo(x, y);
+              else c.moveTo(x, y);
+            });
+            c.stroke();
+          }
         },
-        8,
+        1024,
+        1024,
+      );
+      const keyGeo = keep(new THREE.PlaneGeometry(7.6, 7.6));
+      const keyMat = keep(
+        new THREE.MeshBasicMaterial({
+          map: keyTex,
+          transparent: true,
+          opacity: 0.7,
+          depthWrite: false,
+        }),
+      );
+
+      // braziers: bronze bowls of fire that light each stop
+      const flameTex = paint(
+        (c, w, h) => {
+          const g = c.createRadialGradient(
+            w / 2,
+            h * 0.7,
+            2,
+            w / 2,
+            h * 0.62,
+            w * 0.5,
+          );
+          g.addColorStop(0, "rgba(255,244,214,1)");
+          g.addColorStop(0.3, "rgba(255,176,74,0.85)");
+          g.addColorStop(0.7, "rgba(214,84,26,0.3)");
+          g.addColorStop(1, "rgba(160,40,10,0)");
+          c.fillStyle = g;
+          c.beginPath();
+          c.moveTo(w / 2, 0);
+          c.bezierCurveTo(w * 1.05, h * 0.5, w * 0.95, h, w / 2, h);
+          c.bezierCurveTo(w * 0.05, h, -w * 0.05, h * 0.5, w / 2, 0);
+          c.fill();
+        },
+        64,
         128,
       );
-      const shaftMat = keep(
+      const flameMat = keep(
         new THREE.MeshBasicMaterial({
-          map: shaftTex,
-          color: 0xffdca8,
+          map: flameTex,
           transparent: true,
-          opacity: 0.07,
           blending: THREE.AdditiveBlending,
           depthWrite: false,
           side: THREE.DoubleSide,
+          fog: false,
+          toneMapped: false,
         }),
       );
-      const shaftGeo = keep(
-        new THREE.CylinderGeometry(0.5, 2.3, 6.2, 40, 1, true),
+      const flameGeo = keep(new THREE.PlaneGeometry(0.34, 0.62));
+      const bowlGeo = keep(
+        new THREE.SphereGeometry(
+          0.27,
+          28,
+          14,
+          0,
+          Math.PI * 2,
+          Math.PI / 2,
+          Math.PI / 2,
+        ),
       );
-      const ringGeos = [1.55, 1.1, 0.66].map((r) =>
-        keep(new THREE.TorusGeometry(r, 0.02, 10, 120)),
-      );
-      const beadGeo = keep(new THREE.SphereGeometry(0.035, 10, 10));
-      const spinners: {
+      const standGeo = keep(new THREE.CylinderGeometry(0.035, 0.11, 1.05, 12));
+      const footGeo = keep(new THREE.CylinderGeometry(0.2, 0.24, 0.06, 24));
+      const flames: {
         o: THREE_NS.Object3D;
-        ax: "x" | "y" | "z";
-        v: number;
+        lamp: THREE_NS.PointLight | null;
+        s: number;
       }[] = [];
       centres.forEach((c, n) => {
-        const lamp = new THREE.Group();
-        lamp.position.set(c[0], 5.7, c[2]);
-        ringGeos.forEach((g, k) => {
-          const ring = new THREE.Mesh(g, gold);
-          ring.rotation.x = Math.PI / 2 + (k - 1) * 0.5;
-          ring.rotation.y = n + k;
-          lamp.add(ring);
-          spinners.push({ o: ring, ax: "z", v: 0.12 + k * 0.07 });
-          spinners.push({ o: ring, ax: "y", v: (k % 2 ? -1 : 1) * 0.09 });
-        });
-        for (let k = 0; k < 16; k++) {
-          const bead = new THREE.Mesh(beadGeo, light);
-          const a = (k / 16) * Math.PI * 2;
-          bead.position.set(Math.cos(a) * 1.55, -0.12, Math.sin(a) * 1.55);
-          lamp.add(bead);
-        }
-        scene.add(lamp);
-        const shaft = new THREE.Mesh(shaftGeo, shaftMat);
-        shaft.position.set(c[0], 3.1, c[2]);
-        scene.add(shaft);
         if (!small) {
-          const glow = new THREE.PointLight(0xffd9a0, 22, 15, 2);
-          glow.position.set(c[0], 4.6, c[2]);
-          scene.add(glow);
+          const band = new THREE.Mesh(keyGeo, keyMat);
+          band.rotation.x = -Math.PI / 2;
+          band.position.set(c[0], 0.009, c[2]);
+          scene.add(band);
         }
-        // a wide inlaid ring with tick marks around the plinth
-        const halo = new THREE.Mesh(
-          keep(new THREE.RingGeometry(3.6, 3.62, 160)),
-          goldFlat,
-        );
-        halo.rotation.x = -Math.PI / 2;
-        halo.position.set(c[0], 0.008, c[2]);
-        if (!small) scene.add(halo);
+        let lit = 0;
+        const eye = STOPS[n].pos;
+        const view = Math.atan2(c[2] - eye[2], c[0] - eye[0]);
+        for (const turn of [1.75, -1.75, 2.1, -2.1, 1.4, -1.4]) {
+          if (lit >= 2) break;
+          const x = c[0] + Math.cos(view + turn) * 4.5;
+          const z = c[2] + Math.sin(view + turn) * 4.5;
+          if (!clear(x, z, 2.0, 0)) continue;
+          const fire = new THREE.Group();
+          fire.position.set(x, 0, z);
+          const foot = new THREE.Mesh(footGeo, bronze);
+          foot.position.y = 0.03;
+          const stand = new THREE.Mesh(standGeo, bronze);
+          stand.position.y = 0.56;
+          const bowl = new THREE.Mesh(bowlGeo, bronze);
+          bowl.position.y = 1.34;
+          const flame = new THREE.Group();
+          flame.position.y = 1.56;
+          for (const turn of [0, Math.PI / 2]) {
+            const f = new THREE.Mesh(flameGeo, flameMat);
+            f.rotation.y = turn;
+            flame.add(f);
+          }
+          fire.add(foot, stand, bowl, flame);
+          scene.add(fire);
+          let lamp: THREE_NS.PointLight | null = null;
+          if (!small && lit === 0) {
+            lamp = new THREE.PointLight(0xff9d4d, 16, 13, 2);
+            lamp.position.set(x, 2.1, z);
+            scene.add(lamp);
+          }
+          flames.push({ o: flame, lamp, s: n * 3.1 + lit * 1.7 });
+          lit++;
+        }
       });
 
-      // sculpture on small plinths along the way
-      const gem = keep(
-        new THREE.MeshStandardMaterial({
-          color: 0xf7efe0,
-          metalness: 0.35,
-          roughness: 0.06,
-          flatShading: true,
-        }),
-      );
-      const floaters: { o: THREE_NS.Object3D; y: number; s: number }[] = [];
+      // tablets of record: each stone states one fact about his work
+      const slabGeo = keep(new THREE.BoxGeometry(0.98, 1.36, 0.12));
+      const footing = keep(new THREE.BoxGeometry(1.16, 0.2, 0.34));
       let made = 0;
-      for (let n = 0; n < 72 && made < (small ? 9 : 16); n++) {
-        const at = (n + 0.5) / 72;
+      let lastAt = -9;
+      const limit = Math.min(RECORD.length, small ? 8 : RECORD.length);
+      for (let n = 0; n < 96 && made < limit; n++) {
+        const at = (n + 0.5) / 96;
         const q = walk.getPoint(at);
         const tan = walk.getTangent(at);
         const side = n % 2 ? 1 : -1;
-        const off = 3.4 + (n % 3) * 1.1;
+        const off = 3.6 + (n % 3) * 1.0;
         const x = q.x + tan.z * side * off;
         const z = q.z - tan.x * side * off;
-        if (!clear(x, z, 2.7, 3.6)) continue;
-        const kind = made++ % 5;
-        const ph = 0.8 + (kind % 2) * 0.25;
-        const base = new THREE.Mesh(
-          keep(new THREE.BoxGeometry(0.46, ph, 0.46)),
-          stone,
+        if (!clear(x, z, 2.5, 3.9)) continue;
+        if (n - lastAt < 4) continue; // spread them along the whole walk
+        lastAt = n;
+        const [figure, line] = RECORD[made++];
+        let near = routePts[0];
+        for (const r of routePts)
+          if (Math.hypot(r.x - x, r.z - z) < Math.hypot(near.x - x, near.z - z))
+            near = r;
+        const stele = new THREE.Group();
+        stele.position.set(x, 0, z);
+        stele.rotation.y = Math.atan2(near.x - x, near.z - z);
+        stele.scale.setScalar(1.25);
+        const foot = new THREE.Mesh(footing, sand);
+        foot.position.y = 0.1;
+        const slab = new THREE.Mesh(slabGeo, stone);
+        slab.position.y = 0.88;
+        const face = plaque(
+          paint(
+            (c, w, h) => {
+              const g = c.createLinearGradient(0, 0, 0, h);
+              g.addColorStop(0, "#1c1712");
+              g.addColorStop(1, "#110e0b");
+              c.fillStyle = g;
+              c.fillRect(0, 0, w, h);
+              c.strokeStyle = "rgba(201,168,106,0.8)";
+              c.lineWidth = 2;
+              c.strokeRect(16, 16, w - 32, h - 32);
+              // corner traces: a circuit drawn like a carved key
+              c.lineWidth = 1.5;
+              for (const [sx, sy] of [
+                [1, 1],
+                [-1, 1],
+                [1, -1],
+                [-1, -1],
+              ]) {
+                const ox = sx > 0 ? 30 : w - 30;
+                const oy = sy > 0 ? 30 : h - 30;
+                c.beginPath();
+                c.moveTo(ox, oy + sy * 44);
+                c.lineTo(ox, oy);
+                c.lineTo(ox + sx * 44, oy);
+                c.moveTo(ox + sx * 14, oy + sy * 30);
+                c.lineTo(ox + sx * 14, oy + sy * 14);
+                c.lineTo(ox + sx * 30, oy + sy * 14);
+                c.stroke();
+                c.beginPath();
+                c.arc(ox + sx * 30, oy + sy * 14, 3, 0, Math.PI * 2);
+                c.fillStyle = "rgba(201,168,106,0.9)";
+                c.fill();
+              }
+              c.textAlign = "center";
+              c.fillStyle = "#e3c58a";
+              let size = 92;
+              do {
+                c.font = `600 ${size}px ${SERIF}`;
+                size -= 4;
+              } while (c.measureText(figure).width > w - 90 && size > 40);
+              c.fillText(figure, w / 2, h * 0.43);
+              c.fillRect(w / 2 - 40, h * 0.5, 80, 2);
+              c.fillStyle = "#e9e1d2";
+              c.font = `500 31px ${TEXT}`;
+              wrap(c, line, w / 2, h * 0.62, w - 110, 42, 4);
+            },
+            512,
+            704,
+          ),
+          0.9,
+          1.24,
         );
-        base.position.set(x, ph / 2, z);
-        const cap = new THREE.Mesh(
-          keep(new THREE.BoxGeometry(0.52, 0.025, 0.52)),
-          gold,
-        );
-        cap.position.set(x, ph + 0.012, z);
-        scene.add(base, cap);
-        const art = new THREE.Group();
-        art.position.set(x, ph + 0.5, z);
-        if (kind === 0) {
-          // an armillary of three rings round an ivory core
-          for (let k = 0; k < 3; k++) {
-            const ring = new THREE.Mesh(
-              keep(new THREE.TorusGeometry(0.3 - k * 0.055, 0.012, 8, 72)),
-              gold,
-            );
-            ring.rotation.set(k * 1.1, k * 0.7, 0);
-            art.add(ring);
-            spinners.push({
-              o: ring,
-              ax: k % 2 ? "x" : "y",
-              v: 0.5 + k * 0.25,
-            });
-          }
-          art.add(
-            new THREE.Mesh(keep(new THREE.SphereGeometry(0.09, 24, 24)), ivory),
-          );
-        } else if (kind === 1) {
-          // a cut crystal that turns in the light
-          const crystal = new THREE.Mesh(
-            keep(new THREE.OctahedronGeometry(0.24, 0)),
-            gem,
-          );
-          crystal.scale.y = 1.7;
-          art.add(crystal);
-          spinners.push({ o: crystal, ax: "y", v: 0.45 });
-          floaters.push({ o: art, y: art.position.y, s: n });
-        } else if (kind === 2) {
-          // an ivory vase with a champagne band
-          const prof = [
-            [0.07, 0],
-            [0.17, 0.05],
-            [0.21, 0.22],
-            [0.15, 0.42],
-            [0.07, 0.56],
-            [0.1, 0.66],
-          ].map(([r, y]) => new THREE.Vector2(r, y));
-          const vase = new THREE.Mesh(
-            keep(new THREE.LatheGeometry(prof, 48)),
-            ivory,
-          );
-          vase.position.y = -0.48;
-          const band = new THREE.Mesh(
-            keep(new THREE.TorusGeometry(0.2, 0.012, 8, 64)),
-            gold,
-          );
-          band.rotation.x = Math.PI / 2;
-          band.position.y = -0.27;
-          art.add(vase, band);
-        } else if (kind === 3) {
-          // a gold sphere held in a ring
-          const orb = new THREE.Mesh(
-            keep(new THREE.SphereGeometry(0.17, 40, 40)),
-            gold,
-          );
-          const hoop = new THREE.Mesh(
-            keep(new THREE.TorusGeometry(0.3, 0.01, 8, 80)),
-            ivory,
-          );
-          art.add(orb, hoop);
-          spinners.push({ o: hoop, ax: "y", v: 0.6 });
-          floaters.push({ o: orb, y: 0, s: n });
-        } else {
-          // an onyx obelisk with a gilded tip
-          const body = new THREE.Mesh(
-            keep(new THREE.CylinderGeometry(0.05, 0.13, 0.9, 4)),
-            stone,
-          );
-          body.position.y = -0.05;
-          const tip = new THREE.Mesh(
-            keep(new THREE.ConeGeometry(0.07, 0.16, 4)),
-            gold,
-          );
-          tip.position.y = 0.48;
-          art.add(body, tip);
-        }
-        scene.add(art);
+        face.position.set(0, 0.88, 0.064);
+        // the same words on the back, so it reads from either side of the walk
+        const rear = new THREE.Mesh(face.geometry, face.material);
+        rear.position.set(0, 0.88, -0.064);
+        rear.rotation.y = Math.PI;
+        stele.add(foot, slab, face, rear);
+        scene.add(stele);
       }
 
-      // the horizon: a low band of light all round, tinted stop by stop, with far points of light
+      // the far skyline: pyramids, ziggurats, temples and aqueducts against a low glow, under old stars
       const horizon = new THREE.Mesh(
         keep(new THREE.SphereGeometry(118, 48, 24)),
         keep(
@@ -1326,24 +1463,76 @@ export default function World() {
               (c, w, h) => {
                 const g = c.createLinearGradient(0, 0, 0, h);
                 g.addColorStop(0, "rgba(255,255,255,0)");
-                g.addColorStop(0.36, "rgba(255,255,255,0.012)");
-                g.addColorStop(0.465, "rgba(255,255,255,0.07)");
-                g.addColorStop(0.5, "rgba(255,255,255,0.3)");
-                g.addColorStop(0.53, "rgba(255,255,255,0)");
+                g.addColorStop(0.36, "rgba(255,255,255,0.01)");
+                g.addColorStop(0.455, "rgba(255,255,255,0.1)");
+                g.addColorStop(0.5, "rgba(255,255,255,0.42)");
+                g.addColorStop(0.512, "rgba(255,255,255,0)");
                 c.fillStyle = g;
                 c.fillRect(0, 0, w, h);
-                for (let k = 0; k < 420; k++) {
+                for (let k = 0; k < 520; k++) {
                   c.fillStyle = `rgba(255,255,255,${0.15 + Math.random() * 0.6})`;
                   const r = Math.random() < 0.08 ? 1.6 : 0.8;
                   c.fillRect(
                     Math.random() * w,
-                    Math.random() ** 1.6 * h * 0.47,
+                    Math.random() ** 1.6 * h * 0.45,
                     r,
                     r,
                   );
                 }
+                // cut the monuments out of the glow
+                c.globalCompositeOperation = "destination-out";
+                c.fillStyle = "#000";
+                const y0 = h * 0.5 + 2;
+                let x = 0;
+                let kind = 0;
+                while (x < w) {
+                  const s = 0.7 + Math.random() * 0.8;
+                  const bw = (40 + Math.random() * 50) * s;
+                  const bh = (16 + Math.random() * 22) * s;
+                  c.beginPath();
+                  if (kind % 4 === 0) {
+                    c.moveTo(x, y0);
+                    c.lineTo(x + bw / 2, y0 - bh * 1.25);
+                    c.lineTo(x + bw, y0);
+                  } else if (kind % 4 === 1) {
+                    for (let t = 0; t < 4; t++)
+                      c.rect(
+                        x + (bw * t) / 9,
+                        y0 - (bh * (t + 1)) / 4,
+                        bw - (bw * t * 2) / 9,
+                        bh / 4 + 1,
+                      );
+                  } else if (kind % 4 === 2) {
+                    c.rect(x, y0 - bh * 0.16, bw, bh * 0.16);
+                    c.rect(x, y0 - bh * 0.9, bw, bh * 0.14);
+                    for (let t = 0; t <= 6; t++)
+                      c.rect(
+                        x + (bw - 4) * (t / 6),
+                        y0 - bh * 0.8,
+                        4,
+                        bh * 0.7,
+                      );
+                    c.moveTo(x - 3, y0 - bh * 0.9);
+                    c.lineTo(x + bw / 2, y0 - bh * 1.25);
+                    c.lineTo(x + bw + 3, y0 - bh * 0.9);
+                  } else {
+                    c.rect(x, y0 - bh * 0.62, bw * 1.6, bh * 0.14);
+                    for (let t = 0; t <= 5; t++)
+                      c.rect(
+                        x + bw * 1.6 * (t / 5) - 2,
+                        y0 - bh * 0.5,
+                        5,
+                        bh * 0.5,
+                      );
+                  }
+                  c.fill();
+                  x +=
+                    bw * (kind % 4 === 3 ? 1.6 : 1) + 30 + Math.random() * 150;
+                  kind += 1 + Math.floor(Math.random() * 3);
+                }
+                c.globalCompositeOperation = "source-over";
               },
-              2048,
+              4096,
               1024,
             ),
             color: GLOW[0],
@@ -1662,12 +1851,15 @@ export default function World() {
           (drift.y * 0.5 - web.rotation.x) * (1 - Math.exp(-dt * 4));
 
         dust.position.y = Math.sin(t * 0.2) * 0.25;
-        // the hall: rings turn, crystals hover, and the air takes each stop's colour
-        if (!calm) {
-          for (const sp2 of spinners) sp2.o.rotation[sp2.ax] += sp2.v * dt;
-          for (const f of floaters)
-            f.o.position.y = f.y + Math.sin(t * 0.9 + f.s) * 0.05;
-        }
+        // the hall: fires flicker, and the air takes each stop's colour
+        if (!calm)
+          for (const f of flames) {
+            const k =
+              Math.sin(t * 11 + f.s) * 0.5 + Math.sin(t * 17.3 + f.s * 2) * 0.5;
+            f.o.scale.set(1 + k * 0.08, 1 + k * 0.16, 1 + k * 0.08);
+            f.o.rotation.y = t * 0.8 + f.s;
+            if (f.lamp) f.lamp.intensity = 16 + k * 3.5;
+          }
         air.copy(airTo.set(AIR[i])).lerp(airTo.set(AIR[i + 1]), u);
         (scene.fog as THREE_NS.FogExp2).color.copy(air);
         renderer.setClearColor(air);

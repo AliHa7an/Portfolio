@@ -25,7 +25,7 @@ type SoundApi = {
   /** His voice. On by default; starts at the visitor's first click, tap or key press. */
   voice: boolean;
   toggleVoice: () => void;
-  /** Soft background music and interface sounds. On by default, kept under the voice. */
+  /** A deep old-world score and interface sounds. On by default, kept under the voice. */
   music: boolean;
   toggleMusic: () => void;
   play: (name: SoundName) => void;
@@ -101,41 +101,67 @@ async function createEngine(): Promise<Engine> {
   const reverb = new Tone.Reverb({ decay: 7, wet: 0.55 }).connect(master);
   const filter = new Tone.Filter(1400, "lowpass").connect(reverb);
 
+  // An old-world score made in code: a low drone, a slow frame drum and a reed that wanders a Hijaz scale.
+  filter.frequency.value = 520;
   const pad = new Tone.PolySynth(Tone.Synth, {
-    oscillator: { type: "sine" },
-    envelope: { attack: 2.4, decay: 1, sustain: 0.7, release: 5 },
-    volume: -20,
+    oscillator: { type: "sawtooth" },
+    envelope: { attack: 3.5, decay: 1, sustain: 0.85, release: 6 },
+    volume: -25,
   }).connect(filter);
 
-  const bell = new Tone.PolySynth(Tone.FMSynth, {
-    harmonicity: 2,
-    modulationIndex: 1.4,
-    envelope: { attack: 0.01, decay: 1.6, sustain: 0, release: 2.5 },
-    volume: -27,
+  const reed = new Tone.Synth({
+    oscillator: { type: "triangle" },
+    portamento: 0.14,
+    envelope: { attack: 0.4, decay: 0.3, sustain: 0.75, release: 1.8 },
+    volume: -21,
+  }).chain(new Tone.Vibrato(4.6, 0.1), new Tone.Filter(1500, "lowpass"), reverb);
+
+  const drum = new Tone.MembraneSynth({
+    pitchDecay: 0.06,
+    octaves: 2.4,
+    envelope: { attack: 0.002, decay: 0.9, sustain: 0, release: 0.6 },
+    volume: -20,
   }).connect(reverb);
 
-  const chords = [
-    ["D3", "A3", "F4", "C5"],
-    ["Bb2", "F3", "D4", "A4"],
-    ["F3", "C4", "A4", "E5"],
-    ["C3", "G3", "E4", "B4"],
-  ];
-  const scale = ["D5", "F5", "G5", "A5", "C6", "D6"];
+  const scale = ["D4", "Eb4", "F#4", "G4", "A4", "Bb4", "C5", "D5"];
+  let step = 0;
 
-  const chordLoop = new Tone.Sequence(
-    (time, i) => pad.triggerAttackRelease(chords[i as number], "1m", time),
-    [0, 1, 2, 3],
-    "1m"
-  );
+  const chordLoop = new Tone.Loop((time) => {
+    pad.triggerAttackRelease(["D2", "A2", "D3"], "2m", time);
+  }, "2m");
   const bellLoop = new Tone.Loop((time) => {
-    if (Math.random() < 0.55) {
-      const note = scale[Math.floor(Math.random() * scale.length)];
-      bell.triggerAttackRelease(note, "2n", time, 0.4 + Math.random() * 0.4);
+    if (Math.random() < 0.3) return; // leave room: silence is part of the phrase
+    const notes = 1 + Math.floor(Math.random() * 3);
+    for (let n = 0; n < notes; n++) {
+      step = Math.max(
+        0,
+        Math.min(scale.length - 1, step + Math.floor(Math.random() * 5) - 2)
+      );
+      reed.triggerAttackRelease(
+        scale[step],
+        notes === 1 ? "2n." : "4n",
+        time + n * Tone.Time("4n").toSeconds(),
+        0.5 + Math.random() * 0.3
+      );
     }
-  }, "2n");
+  }, "1m");
+  const drumPart = new Tone.Part(
+    (time, hit) => {
+      const h = hit as { note: string; vel: number };
+      drum.triggerAttackRelease(h.note, "8n", time, h.vel);
+    },
+    [
+      { time: "0:0", note: "D1", vel: 0.9 },
+      { time: "0:2:2", note: "A1", vel: 0.35 },
+      { time: "1:1", note: "D1", vel: 0.6 },
+      { time: "1:3", note: "A1", vel: 0.3 },
+    ]
+  );
+  drumPart.loop = true;
+  drumPart.loopEnd = "2m";
 
   const transport = Tone.getTransport();
-  transport.bpm.value = 58;
+  transport.bpm.value = 54;
 
   const blip = new Tone.Synth({
     oscillator: { type: "sine" },
@@ -186,7 +212,8 @@ async function createEngine(): Promise<Engine> {
     },
     start() {
       chordLoop.start(0);
-      bellLoop.start("1m");
+      bellLoop.start("2m");
+      drumPart.start("4m");
       transport.start();
       master.gain.rampTo(LEVEL, 2);
     },
@@ -196,6 +223,7 @@ async function createEngine(): Promise<Engine> {
         transport.stop();
         chordLoop.stop();
         bellLoop.stop();
+        drumPart.stop();
         pad.releaseAll();
       }, 600);
     },
