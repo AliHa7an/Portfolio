@@ -152,6 +152,28 @@ const OFFERS = [
 const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
 
+/** Arm joints per pose, in pixels of the 720x1200 cut-out: the forearm turns about `pivot`. */
+const RIG: Record<
+  string,
+  { pivot: [number, number]; tip: [number, number]; r: number; amp: number }[]
+> = {
+  wave: [{ pivot: [175, 335], tip: [235, 110], r: 62, amp: 0.13 }],
+  show: [
+    { pivot: [290, 420], tip: [140, 380], r: 58, amp: 0.085 },
+    { pivot: [500, 440], tip: [300, 395], r: 52, amp: 0.022 },
+  ],
+  chest: [],
+};
+/** The room's air and horizon glow, stop by stop: onyx, emerald, aubergine, cognac, oxblood. */
+const AIR = [
+  0x0b0a09, 0x0a1411, 0x140d17, 0x180f0a, 0x0d0c0b, 0x180a0d, 0x0a1310,
+  0x130d16, 0x0b0a09,
+];
+const GLOW = [
+  0xc9a86a, 0x9dbb9a, 0xc79ad0, 0xe0a060, 0xd8cdb8, 0xd98a8a, 0x9dbb9a,
+  0xc7a0d6, 0xc9a86a,
+];
+
 export default function World() {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -437,6 +459,15 @@ export default function World() {
         head: THREE_NS.Mesh | null;
         video: HTMLVideoElement | null;
         src: string;
+        geo: THREE_NS.PlaneGeometry;
+        px: Float32Array;
+        py: Float32Array;
+        w: Float32Array[];
+        rig: (typeof RIG)[string];
+        headX: number;
+        width: number;
+        height: number;
+        talk: number;
       };
       const people: Person[] = [];
       const ali = (
@@ -449,7 +480,44 @@ export default function World() {
         const tex = keep(loader.load(`/world/ali-${pose}.webp`));
         tex.colorSpace = THREE.SRGBColorSpace;
         const width = height * 0.6;
-        const geo = keep(new THREE.PlaneGeometry(width, height));
+        const geo = keep(new THREE.PlaneGeometry(width, height, 36, 60));
+        // every point of the cut-out, in picture pixels, and how much each arm joint moves it
+        const P = geo.attributes.position;
+        const px = new Float32Array(P.count);
+        const py = new Float32Array(P.count);
+        for (let i = 0; i < P.count; i++) {
+          px[i] = (P.getX(i) / width + 0.5) * 720;
+          py[i] = (0.5 - P.getY(i) / height) * 1200;
+        }
+        const rig = RIG[pose] ?? [];
+        const ramp = (a: number, b: number, v: number) => {
+          const k = clamp01((v - a) / (b - a));
+          return k * k * (3 - 2 * k);
+        };
+        const w = rig.map((j) => {
+          const out = new Float32Array(P.count);
+          const dx = j.tip[0] - j.pivot[0];
+          const dy = j.tip[1] - j.pivot[1];
+          const L = dx * dx + dy * dy;
+          for (let i = 0; i < P.count; i++) {
+            const k = Math.max(
+              0,
+              Math.min(
+                1.1,
+                ((px[i] - j.pivot[0]) * dx + (py[i] - j.pivot[1]) * dy) / L,
+              ),
+            );
+            const d = Math.hypot(
+              px[i] - (j.pivot[0] + dx * k),
+              py[i] - (j.pivot[1] + dy * k),
+            );
+            let v = (1 - ramp(j.r, j.r * 1.6, d)) * ramp(0.08, 0.5, k);
+            // keep the head and chest still
+            if (pose === "wave") v *= 1 - ramp(285, 318, px[i]);
+            out[i] = v;
+          }
+          return out;
+        });
         const m = new THREE.Mesh(
           geo,
           keep(
@@ -494,7 +562,7 @@ export default function World() {
           video.preload = "auto";
           const vt = keep(new THREE.VideoTexture(video));
           vt.colorSpace = THREE.SRGBColorSpace;
-          const mask = keep(loader.load(`/world/talk/mask-${pose}.png`));
+          const mask = keep(loader.load(`/world/lips/mask-${pose}.png`));
           head = new THREE.Mesh(
             keep(new THREE.PlaneGeometry(width * rect.w, height * rect.h)),
             keep(
@@ -514,9 +582,26 @@ export default function World() {
             0.004,
           );
           head.visible = false;
+          head.renderOrder = 3;
           m.add(head);
         }
-        people.push({ id, m, r, head, video, src: "" });
+        people.push({
+          id,
+          m,
+          r,
+          head,
+          video,
+          src: "",
+          geo,
+          px,
+          py,
+          w,
+          rig,
+          headX: head ? head.position.x : 0,
+          width,
+          height,
+          talk: 0,
+        });
       };
 
       // ---- things that come forward under the pointer and do something when clicked
@@ -914,6 +999,368 @@ export default function World() {
       platform(0.9, -82, 1.25);
       ali("contact", "chest", 0.9, -82);
 
+      // ---- the hall itself: veined floor, colonnade, gateways, chandeliers, sculpture, horizon
+      const veins = paint(
+        (c, w, h) => {
+          c.fillStyle = "#4c4c4c";
+          c.fillRect(0, 0, w, h);
+          for (let n = 0; n < 26; n++) {
+            let x = Math.random() * w;
+            let y = Math.random() * h;
+            let a = Math.random() * Math.PI * 2;
+            const warm = Math.random() < 0.45;
+            c.lineWidth = 0.6 + Math.random() * 1.6;
+            c.strokeStyle = warm
+              ? `rgba(255,214,140,${0.25 + Math.random() * 0.4})`
+              : `rgba(255,255,255,${0.12 + Math.random() * 0.25})`;
+            for (const ox of [-w, 0, w])
+              for (const oy of [-h, 0, h]) {
+                let xx = x;
+                let yy = y;
+                let aa = a;
+                c.beginPath();
+                c.moveTo(xx + ox, yy + oy);
+                for (let k = 0; k < 60; k++) {
+                  aa += Math.sin(k * 0.7 + n) * 0.22;
+                  xx += Math.cos(aa) * 14;
+                  yy += Math.sin(aa) * 14;
+                  c.lineTo(xx + ox, yy + oy);
+                }
+                c.stroke();
+              }
+            x += 1;
+            y += 1;
+            a += 1;
+          }
+        },
+        1024,
+        1024,
+      );
+      veins.wrapS = veins.wrapT = THREE.RepeatWrapping;
+      veins.repeat.set(30, 30);
+      const floorMat = floor.material as THREE_NS.MeshStandardMaterial;
+      floorMat.map = veins;
+      floorMat.color.set(0x2a2622);
+
+      const camRoute = new THREE.CatmullRomCurve3(
+        STOPS.map((s) => new THREE.Vector3(...s.pos)),
+        false,
+        "centripetal",
+      );
+      const routePts = camRoute.getPoints(160);
+      /** True when a spot is clear of the camera's path, its sightlines and the exhibits. */
+      const clear = (x: number, z: number, r: number, fromShow = r) => {
+        for (const s of STOPS) {
+          const dx = s.look[0] - s.pos[0];
+          const dz = s.look[2] - s.pos[2];
+          const k = Math.max(
+            -0.4,
+            Math.min(
+              1.3,
+              ((x - s.pos[0]) * dx + (z - s.pos[2]) * dz) / (dx * dx + dz * dz),
+            ),
+          );
+          if (Math.hypot(x - s.pos[0] - dx * k, z - s.pos[2] - dz * k) < r)
+            return false;
+        }
+        for (const q of routePts)
+          if (Math.hypot(x - q.x, z - q.z) < r * 0.8) return false;
+        for (const c of centres)
+          if (Math.hypot(x - c[0], z - c[2]) < fromShow) return false;
+        return true;
+      };
+
+      // a colonnade of fluted onyx columns with champagne collars
+      const colAt: [number, number][] = [];
+      for (let n = 0; n <= 44; n++) {
+        const q = walk.getPoint(n / 44);
+        const tan = walk.getTangent(n / 44);
+        for (const side of [-1, 1]) {
+          const x = q.x + tan.z * side * 8.2;
+          const z = q.z - tan.x * side * 8.2;
+          if (
+            clear(x, z, 3.4, 5.2) &&
+            colAt.every((c) => Math.hypot(c[0] - x, c[1] - z) > 5.5)
+          )
+            colAt.push([x, z]);
+        }
+      }
+      const colH = 15;
+      const shafts = new THREE.InstancedMesh(
+        keep(new THREE.CylinderGeometry(0.4, 0.46, colH, 18, 1)),
+        keep(
+          new THREE.MeshStandardMaterial({
+            color: 0x1d1915,
+            metalness: 0.55,
+            roughness: 0.36,
+            flatShading: true,
+          }),
+        ),
+        colAt.length,
+      );
+      const collars = new THREE.InstancedMesh(
+        keep(new THREE.CylinderGeometry(0.56, 0.56, 0.1, 32)),
+        gold,
+        colAt.length * 3,
+      );
+      const mx = new THREE.Matrix4();
+      colAt.forEach(([x, z], n) => {
+        shafts.setMatrixAt(n, mx.makeTranslation(x, colH / 2, z));
+        collars.setMatrixAt(n * 3, mx.makeTranslation(x, 0.05, z));
+        collars.setMatrixAt(n * 3 + 1, mx.makeTranslation(x, 0.42, z));
+        collars.setMatrixAt(n * 3 + 2, mx.makeTranslation(x, colH - 0.6, z));
+      });
+      scene.add(shafts, collars);
+
+      // slender champagne gateways the camera passes under between stops
+      const arcGeo = keep(
+        new THREE.TorusGeometry(6.4, 0.018, 10, 140, Math.PI),
+      );
+      const arcGeo2 = keep(
+        new THREE.TorusGeometry(6.9, 0.009, 8, 140, Math.PI),
+      );
+      for (let n = 1; n < STOPS.length - 1; n++) {
+        const at = (n + 0.5) / (STOPS.length - 1);
+        const q = camRoute.getPoint(at);
+        const tan = camRoute.getTangent(at);
+        for (const g of [arcGeo, arcGeo2]) {
+          const arc = new THREE.Mesh(g, gold);
+          arc.position.set(q.x, 0, q.z);
+          arc.rotation.y = Math.atan2(tan.x, tan.z);
+          scene.add(arc);
+        }
+      }
+
+      // over each stop: a slow ring chandelier, a pool of warm light and a faint shaft
+      const shaftTex = paint(
+        (c, w, h) => {
+          const g = c.createLinearGradient(0, 0, 0, h);
+          g.addColorStop(0, "rgba(255,255,255,0.9)");
+          g.addColorStop(1, "rgba(255,255,255,0)");
+          c.fillStyle = g;
+          c.fillRect(0, 0, w, h);
+        },
+        8,
+        128,
+      );
+      const shaftMat = keep(
+        new THREE.MeshBasicMaterial({
+          map: shaftTex,
+          color: 0xffdca8,
+          transparent: true,
+          opacity: 0.07,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false,
+          side: THREE.DoubleSide,
+        }),
+      );
+      const shaftGeo = keep(
+        new THREE.CylinderGeometry(0.5, 2.3, 6.2, 40, 1, true),
+      );
+      const ringGeos = [1.55, 1.1, 0.66].map((r) =>
+        keep(new THREE.TorusGeometry(r, 0.02, 10, 120)),
+      );
+      const beadGeo = keep(new THREE.SphereGeometry(0.035, 10, 10));
+      const spinners: {
+        o: THREE_NS.Object3D;
+        ax: "x" | "y" | "z";
+        v: number;
+      }[] = [];
+      centres.forEach((c, n) => {
+        const lamp = new THREE.Group();
+        lamp.position.set(c[0], 5.7, c[2]);
+        ringGeos.forEach((g, k) => {
+          const ring = new THREE.Mesh(g, gold);
+          ring.rotation.x = Math.PI / 2 + (k - 1) * 0.5;
+          ring.rotation.y = n + k;
+          lamp.add(ring);
+          spinners.push({ o: ring, ax: "z", v: 0.12 + k * 0.07 });
+          spinners.push({ o: ring, ax: "y", v: (k % 2 ? -1 : 1) * 0.09 });
+        });
+        for (let k = 0; k < 16; k++) {
+          const bead = new THREE.Mesh(beadGeo, light);
+          const a = (k / 16) * Math.PI * 2;
+          bead.position.set(Math.cos(a) * 1.55, -0.12, Math.sin(a) * 1.55);
+          lamp.add(bead);
+        }
+        scene.add(lamp);
+        const shaft = new THREE.Mesh(shaftGeo, shaftMat);
+        shaft.position.set(c[0], 3.1, c[2]);
+        scene.add(shaft);
+        if (!small) {
+          const glow = new THREE.PointLight(0xffd9a0, 22, 15, 2);
+          glow.position.set(c[0], 4.6, c[2]);
+          scene.add(glow);
+        }
+        // a wide inlaid ring with tick marks around the plinth
+        const halo = new THREE.Mesh(
+          keep(new THREE.RingGeometry(3.6, 3.62, 160)),
+          goldFlat,
+        );
+        halo.rotation.x = -Math.PI / 2;
+        halo.position.set(c[0], 0.008, c[2]);
+        if (!small) scene.add(halo);
+      });
+
+      // sculpture on small plinths along the way
+      const gem = keep(
+        new THREE.MeshStandardMaterial({
+          color: 0xf7efe0,
+          metalness: 0.35,
+          roughness: 0.06,
+          flatShading: true,
+        }),
+      );
+      const floaters: { o: THREE_NS.Object3D; y: number; s: number }[] = [];
+      let made = 0;
+      for (let n = 0; n < 72 && made < (small ? 9 : 16); n++) {
+        const at = (n + 0.5) / 72;
+        const q = walk.getPoint(at);
+        const tan = walk.getTangent(at);
+        const side = n % 2 ? 1 : -1;
+        const off = 3.4 + (n % 3) * 1.1;
+        const x = q.x + tan.z * side * off;
+        const z = q.z - tan.x * side * off;
+        if (!clear(x, z, 2.7, 3.6)) continue;
+        const kind = made++ % 5;
+        const ph = 0.8 + (kind % 2) * 0.25;
+        const base = new THREE.Mesh(
+          keep(new THREE.BoxGeometry(0.46, ph, 0.46)),
+          stone,
+        );
+        base.position.set(x, ph / 2, z);
+        const cap = new THREE.Mesh(
+          keep(new THREE.BoxGeometry(0.52, 0.025, 0.52)),
+          gold,
+        );
+        cap.position.set(x, ph + 0.012, z);
+        scene.add(base, cap);
+        const art = new THREE.Group();
+        art.position.set(x, ph + 0.5, z);
+        if (kind === 0) {
+          // an armillary of three rings round an ivory core
+          for (let k = 0; k < 3; k++) {
+            const ring = new THREE.Mesh(
+              keep(new THREE.TorusGeometry(0.3 - k * 0.055, 0.012, 8, 72)),
+              gold,
+            );
+            ring.rotation.set(k * 1.1, k * 0.7, 0);
+            art.add(ring);
+            spinners.push({
+              o: ring,
+              ax: k % 2 ? "x" : "y",
+              v: 0.5 + k * 0.25,
+            });
+          }
+          art.add(
+            new THREE.Mesh(keep(new THREE.SphereGeometry(0.09, 24, 24)), ivory),
+          );
+        } else if (kind === 1) {
+          // a cut crystal that turns in the light
+          const crystal = new THREE.Mesh(
+            keep(new THREE.OctahedronGeometry(0.24, 0)),
+            gem,
+          );
+          crystal.scale.y = 1.7;
+          art.add(crystal);
+          spinners.push({ o: crystal, ax: "y", v: 0.45 });
+          floaters.push({ o: art, y: art.position.y, s: n });
+        } else if (kind === 2) {
+          // an ivory vase with a champagne band
+          const prof = [
+            [0.07, 0],
+            [0.17, 0.05],
+            [0.21, 0.22],
+            [0.15, 0.42],
+            [0.07, 0.56],
+            [0.1, 0.66],
+          ].map(([r, y]) => new THREE.Vector2(r, y));
+          const vase = new THREE.Mesh(
+            keep(new THREE.LatheGeometry(prof, 48)),
+            ivory,
+          );
+          vase.position.y = -0.48;
+          const band = new THREE.Mesh(
+            keep(new THREE.TorusGeometry(0.2, 0.012, 8, 64)),
+            gold,
+          );
+          band.rotation.x = Math.PI / 2;
+          band.position.y = -0.27;
+          art.add(vase, band);
+        } else if (kind === 3) {
+          // a gold sphere held in a ring
+          const orb = new THREE.Mesh(
+            keep(new THREE.SphereGeometry(0.17, 40, 40)),
+            gold,
+          );
+          const hoop = new THREE.Mesh(
+            keep(new THREE.TorusGeometry(0.3, 0.01, 8, 80)),
+            ivory,
+          );
+          art.add(orb, hoop);
+          spinners.push({ o: hoop, ax: "y", v: 0.6 });
+          floaters.push({ o: orb, y: 0, s: n });
+        } else {
+          // an onyx obelisk with a gilded tip
+          const body = new THREE.Mesh(
+            keep(new THREE.CylinderGeometry(0.05, 0.13, 0.9, 4)),
+            stone,
+          );
+          body.position.y = -0.05;
+          const tip = new THREE.Mesh(
+            keep(new THREE.ConeGeometry(0.07, 0.16, 4)),
+            gold,
+          );
+          tip.position.y = 0.48;
+          art.add(body, tip);
+        }
+        scene.add(art);
+      }
+
+      // the horizon: a low band of light all round, tinted stop by stop, with far points of light
+      const horizon = new THREE.Mesh(
+        keep(new THREE.SphereGeometry(118, 48, 24)),
+        keep(
+          new THREE.MeshBasicMaterial({
+            map: paint(
+              (c, w, h) => {
+                const g = c.createLinearGradient(0, 0, 0, h);
+                g.addColorStop(0, "rgba(255,255,255,0)");
+                g.addColorStop(0.36, "rgba(255,255,255,0.012)");
+                g.addColorStop(0.465, "rgba(255,255,255,0.07)");
+                g.addColorStop(0.5, "rgba(255,255,255,0.3)");
+                g.addColorStop(0.53, "rgba(255,255,255,0)");
+                c.fillStyle = g;
+                c.fillRect(0, 0, w, h);
+                for (let k = 0; k < 420; k++) {
+                  c.fillStyle = `rgba(255,255,255,${0.15 + Math.random() * 0.6})`;
+                  const r = Math.random() < 0.08 ? 1.6 : 0.8;
+                  c.fillRect(
+                    Math.random() * w,
+                    Math.random() ** 1.6 * h * 0.47,
+                    r,
+                    r,
+                  );
+                }
+              },
+              2048,
+              1024,
+            ),
+            color: GLOW[0],
+            side: THREE.BackSide,
+            transparent: true,
+            depthWrite: false,
+            fog: false,
+            toneMapped: false,
+          }),
+        ),
+      );
+      horizon.renderOrder = -1;
+      scene.add(horizon);
+      const air = new THREE.Color(AIR[0]);
+      const airTo = new THREE.Color();
+      const glowTo = new THREE.Color();
+
       // ---- interaction
       const pointer = new THREE.Vector2(0, 0);
       const ndc = new THREE.Vector2(9, 9);
@@ -1022,6 +1469,17 @@ export default function World() {
       let t = 0;
       let shown = false;
       const told = new Set<string>();
+      // a read-only peek at the talking heads, for checking them from the console
+      (window as unknown as { __worldTalk?: () => unknown }).__worldTalk = () =>
+        people.map((w) => ({
+          id: w.id,
+          src: w.src,
+          ready: w.video?.readyState,
+          at: w.video?.currentTime,
+          paused: w.video?.paused,
+          error: w.video?.error?.message,
+          shown: w.head?.visible,
+        }));
       // ?talk=arrival plays that avatar's first clip on a loop (used to check the head lines up).
       const forcedWho = new URLSearchParams(location.search).get("talk");
       const forced = forcedWho
@@ -1067,6 +1525,58 @@ export default function World() {
           );
           m.rotation.y = r.rotation.y = yaw;
           m.scale.y = 1 + Math.sin(t * 1.4) * 0.004;
+          // his body: a slow lean, and forearms that turn at the elbow, livelier while he talks
+          const talking = clip && clip.who === who.id ? 1 : 0;
+          who.talk += (talking - who.talk) * (1 - Math.exp(-dt * 5));
+          if (!calm && m.position.distanceToSquared(camera.position) < 400) {
+            const seed = m.position.z;
+            const lean =
+              Math.sin(t * 0.6 + seed) * 4 +
+              who.talk * Math.sin(t * 2.3 + seed) * 2.5;
+            const ang = who.rig.map((j, n) =>
+              who.id === "arrival"
+                ? j.amp *
+                  Math.sin(t * 6.2) *
+                  (0.25 + 0.75 * Math.max(0, Math.sin(t * 0.8)) ** 2)
+                : j.amp *
+                  (Math.sin(t * 1.3 + n * 2.1) * 0.55 +
+                    who.talk *
+                      Math.sin(t * 4.3 + n * 1.7) *
+                      (0.45 + 0.5 * sp.level)),
+            );
+            const P = who.geo.attributes.position;
+            for (let k = 0; k < P.count; k++) {
+              const x0 = who.px[k];
+              const y0 = who.py[k];
+              const up = y0 < 560 ? (560 - y0) / 560 : 0;
+              let x = x0 + lean * up * up;
+              let y = y0;
+              for (let n = 0; n < who.rig.length; n++) {
+                const wt = who.w[n][k];
+                if (wt === 0) continue;
+                const j = who.rig[n];
+                const a = ang[n] * wt;
+                const c = Math.cos(a);
+                const sn = Math.sin(a);
+                const dx = x0 - j.pivot[0];
+                const dy = y0 - j.pivot[1];
+                x += dx * c - dy * sn - dx;
+                y += dx * sn + dy * c - dy;
+              }
+              P.setXY(
+                k,
+                (x / 720 - 0.5) * who.width,
+                (0.5 - y / 1200) * who.height,
+              );
+            }
+            P.needsUpdate = true;
+            if (head) {
+              const hy = (0.5 - head.position.y / who.height) * 1200;
+              const up = (560 - hy) / 560;
+              head.position.x =
+                who.headX + ((lean * up * up) / 720) * who.width;
+            }
+          }
           if (!head || !video) continue;
           // while he says a line that has a clip, his head plays it in step with the audio
           const mine = clip && clip.who === who.id ? clip.src : "";
@@ -1152,6 +1662,19 @@ export default function World() {
           (drift.y * 0.5 - web.rotation.x) * (1 - Math.exp(-dt * 4));
 
         dust.position.y = Math.sin(t * 0.2) * 0.25;
+        // the hall: rings turn, crystals hover, and the air takes each stop's colour
+        if (!calm) {
+          for (const sp2 of spinners) sp2.o.rotation[sp2.ax] += sp2.v * dt;
+          for (const f of floaters)
+            f.o.position.y = f.y + Math.sin(t * 0.9 + f.s) * 0.05;
+        }
+        air.copy(airTo.set(AIR[i])).lerp(airTo.set(AIR[i + 1]), u);
+        (scene.fog as THREE_NS.FogExp2).color.copy(air);
+        renderer.setClearColor(air);
+        horizon.position.copy(camera.position).setY(0);
+        (horizon.material as THREE_NS.MeshBasicMaterial).color
+          .set(GLOW[i])
+          .lerp(glowTo.set(GLOW[i + 1]), u);
 
         // words: each stop's text shows while the camera is near it
         for (const s of STOPS) {

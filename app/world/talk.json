@@ -2,56 +2,56 @@
  "I work with Claude Code, Cursor and Codex every day, and I still review and test everything before it ships.": {
   "who": "skills",
   "pose": "show",
-  "src": "/world/talk/122d4296ef.mp4"
+  "src": "/world/lips/122d4296ef.mp4"
  },
  "That's me. If you have a role or a product in mind, write to me, or message me on WhatsApp.": {
   "who": "contact",
   "pose": "chest",
-  "src": "/world/talk/1f8676eb5e.mp4"
+  "src": "/world/lips/1f8676eb5e.mp4"
  },
  "For data I use PostgreSQL, MongoDB, Supabase and Redis, and I tune schemas for heavy read traffic.": {
   "who": "skills",
   "pose": "show",
-  "src": "/world/talk/86799fef14.mp4"
+  "src": "/world/lips/86799fef14.mp4"
  },
  "On the back end I use Node, NestJS and the MERN stack, with Python and FastAPI where it fits.": {
   "who": "skills",
   "pose": "show",
-  "src": "/world/talk/88ce48837a.mp4"
+  "src": "/world/lips/88ce48837a.mp4"
  },
  "I run things on AWS and Azure with Docker, and pipelines that deploy in under fifteen minutes.": {
   "who": "skills",
   "pose": "show",
-  "src": "/world/talk/8cfa319d16.mp4"
+  "src": "/world/lips/8cfa319d16.mp4"
  },
  "I build AI agents, chatbots, WhatsApp bots and voice assistants. One sales assistant I built lifted lead qualification by more than twenty five percent.": {
   "who": "skills",
   "pose": "show",
-  "src": "/world/talk/927263a7c2.mp4"
+  "src": "/world/lips/927263a7c2.mp4"
  },
  "This is my toolkit. Let me take you through it.": {
   "who": "skills",
   "pose": "show",
-  "src": "/world/talk/93967fc87a.mp4"
+  "src": "/world/lips/93967fc87a.mp4"
  },
  "On the front end I build with React and Next.js, and React Native for mobile apps, all in TypeScript.": {
   "who": "skills",
   "pose": "show",
-  "src": "/world/talk/a44b7f6ebf.mp4"
+  "src": "/world/lips/a44b7f6ebf.mp4"
  },
  "I build portfolio sites, business websites, and Shopify and WooCommerce stores.": {
   "who": "skills",
   "pose": "show",
-  "src": "/world/talk/b5bcbcf8d1.mp4"
+  "src": "/world/lips/b5bcbcf8d1.mp4"
  },
  "Hi, I'm Ali Hassan. I build the product, the backend it runs on, and the AI inside it. Scroll down and I will talk you through my work.": {
   "who": "arrival",
   "pose": "wave",
-  "src": "/world/talk/ee3ad1f816.mp4"
+  "src": "/world/lips/ee3ad1f816.mp4"
  },
  "I set up AI workflows that run on a schedule and do the work themselves, with no manual steps.": {
   "who": "skills",
   "pose": "show",
-  "src": "/world/talk/f5bcd3ba9e.mp4"
+  "src": "/world/lips/f5bcd3ba9e.mp4"
  }
 }
