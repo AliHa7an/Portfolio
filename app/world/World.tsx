@@ -1469,6 +1469,11 @@ export default function World() {
       let t = 0;
       let shown = false;
       const told = new Set<string>();
+      (window as unknown as { __world?: unknown }).__world = {
+        people,
+        camera,
+        scene,
+      };
       // a read-only peek at the talking heads, for checking them from the console
       (window as unknown as { __worldTalk?: () => unknown }).__worldTalk = () =>
         people.map((w) => ({
