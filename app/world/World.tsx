@@ -477,7 +477,7 @@ export default function World() {
         z: number,
         height = 1.86,
       ) => {
-        const tex = keep(loader.load(`/world/ali-${pose}.webp`));
+        const tex = keep(loader.load(`/world/hassan-${pose}-v3.webp`));
         tex.colorSpace = THREE.SRGBColorSpace;
         const width = height * 0.6;
         const geo = keep(new THREE.PlaneGeometry(width, height, 36, 60));
@@ -1469,11 +1469,6 @@ export default function World() {
       let t = 0;
       let shown = false;
       const told = new Set<string>();
-      (window as unknown as { __world?: unknown }).__world = {
-        people,
-        camera,
-        scene,
-      };
       // a read-only peek at the talking heads, for checking them from the console
       (window as unknown as { __worldTalk?: () => unknown }).__worldTalk = () =>
         people.map((w) => ({
