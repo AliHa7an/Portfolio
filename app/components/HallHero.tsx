@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import { WHATSAPP_NUMBER } from "../story/content";
+
 
 const RECORD = [
   ["7 years", "building software for clients"],
@@ -10,10 +10,6 @@ const RECORD = [
   ["6 companies", "engineering teams worked in"],
   ["4 continents", "where my clients are"],
 ];
-
-const WHATSAPP = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-  "Hi Ali, I saw your site and would like to talk about a project.",
-)}`;
 
 /**
  * The home page's first screen: a film of the torch-lit hall from the 3D walk, him waving,
@@ -150,36 +146,34 @@ export default function HallHero() {
             className="hall-in text-[0.95rem] text-[var(--hero-kicker)] font-medium"
             style={{ animationDelay: "0.1s" }}
           >
-            Ali Hassan, senior full stack and AI engineer
+            Ali Hassan · Senior Full Stack & AI Engineer
           </p>
           <h1
-            className="hall-in display mt-4 text-[2.45rem] leading-[1] sm:text-6xl lg:text-[5.4rem]"
+            className="hall-in display mt-4 text-[2.45rem] leading-[1] sm:text-6xl lg:text-[6rem]"
             style={{ animationDelay: "0.18s" }}
           >
-            I build the product, the backend it runs on, and the AI inside it.
+            Build smarter. <span className="hero-accent">Launch faster.</span>
           </h1>
           <p
             className="hall-in mt-6 max-w-[34rem] text-[1.06rem] leading-relaxed text-[var(--hero-soft)]"
             style={{ animationDelay: "0.3s" }}
           >
-            Seven years taking web, mobile and AI products from the first
-            diagram to the cloud they run on, for teams on four continents.
+            I build software, mobile apps, AI systems and online businesses. Seven years delivering production-ready products, from the first idea to launch.
           </p>
           <div
             className="hall-in mt-8 flex flex-wrap gap-3"
             style={{ animationDelay: "0.42s" }}
           >
             <Link href="/world" className="btn btn-primary">
-              Walk through my work in 3D
+              Explore the 3D studio
             </Link>
-            <a
-              href={WHATSAPP}
-              target="_blank"
-              rel="noopener noreferrer"
+            <Link
+              href="/#estimate"
               className="btn hall-ghost"
             >
-              Message me on WhatsApp
-            </a>
+              Book a $5 consultation
+            </Link>
+            <Link href="/#services" className="btn hall-ghost">Browse services</Link>
           </div>
         </div>
       </div>

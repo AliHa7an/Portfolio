@@ -1,7 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
+import WorldFallback from "./WorldFallback";
+import { SERVICES } from "../story/services";
 import type * as THREE_NS from "three";
 import { jobs } from "../components/Experience";
 import { projects } from "../components/Projects";
@@ -103,9 +105,9 @@ const STOPS: Stop[] = [
 ];
 const NAV = ["skills", "services", "experience", "work", "contact"];
 
-const GOLD = 0xc9a86a;
-const IVORY = 0xf3ede2;
-const SERIF = '"Cormorant Garamond", Georgia, serif';
+const GOLD = 0x79eed7;
+const IVORY = 0xeaf3ff;
+const SERIF = '"Instrument Sans Variable", system-ui, sans-serif';
 const TEXT = '"Instrument Sans Variable", system-ui, sans-serif';
 
 /** Where each pose's head sits in its picture (0..1), and the lip-matched clips for spoken lines. */
@@ -123,30 +125,18 @@ const NARRATE: Record<string, string> = {
   contact: GUIDE_LINES.contact,
 };
 
-/** The three ways to hire him, shown as plaques in the scene and as cards on a phone. */
+/** Six curated exhibits. The complete catalogue and estimate builder are on the semantic home page. */
 const OFFERS = [
-  {
-    title: "Websites and online stores",
-    price: "$120",
-    note: "fixed price, unlimited revisions",
-    body: "Portfolio and business sites, Shopify and WooCommerce stores. I keep revising until you are happy.",
-    msg: "Hi Ali, I'd like a website or store for $120. Here is what I need:",
-  },
-  {
-    title: "AI agents and bots",
-    price: "Quoted",
-    note: "per project, before any work starts",
-    body: "Chatbots, WhatsApp bots, voice bots and agentic workflows built around your business.",
-    msg: "Hi Ali, I'd like an AI agent or bot. Here is what it should do:",
-  },
-  {
-    title: "Consultation call",
-    price: "$5",
-    note: "per 10 minutes",
-    body: "Talk through architecture, design or a problem you are stuck on, one to one.",
-    msg: "Hi Ali, I'd like to book a consultation call ($5 per 10 minutes). The topic is:",
-  },
-];
+  { id: "website", title: "Web & software", note: "website project", body: "Business websites, SaaS and full-stack development." },
+  { id: "mobile", title: "Mobile apps", note: "starting project estimate", body: "iOS and Android apps, from idea to release." },
+  { id: "ai", title: "AI & automation", note: "tailored to the use case", body: "Agents, chatbots, voice and automated workflows." },
+  { id: "etsy-listing", title: "E-commerce", note: "per Etsy or Daraz listing", body: "Shopify stores, Etsy listing and Daraz seller support." },
+  { id: "play", title: "App publishing", note: "Google Play submission task", body: "Google Play and Apple App Store submission and review help." },
+  { id: "consultation", title: "Consultation", note: "per 10 minutes", body: "Talk through a project, architecture or a problem." },
+].map((offer) => {
+  const service = SERVICES.find((s) => s.id === offer.id)!;
+  return { ...offer, price: service.rate === null ? "Quote" : `${service.fixed ? "" : "From "}$${service.rate}`, msg: `Hi Ali, I'm interested in ${offer.title}. Can we discuss the scope, price and next steps?` };
+});
 
 const smooth = (t: number) => t * t * t * (t * (t * 6 - 15) + 10);
 const clamp01 = (t: number) => Math.max(0, Math.min(1, t));
@@ -165,12 +155,12 @@ const RIG: Record<
 };
 /** The hall's air and the glow behind the far skyline, stop by stop: obsidian, umber and ember, all torch-warm. */
 const AIR = [
-  0x0c0a07, 0x130d08, 0x160c07, 0x110e0a, 0x0e0c09, 0x170b07, 0x130d08,
-  0x110c08, 0x0c0a07,
+  0x0a101c, 0x101c32, 0x1d1436, 0x0f2434, 0x151b36, 0x112a32, 0x19213b,
+  0x1b1835, 0x0a1828,
 ];
 const GLOW = [
-  0xd9a55a, 0xc98a45, 0xe0b070, 0xcf7f45, 0xd8b987, 0xc9703f, 0xd9a55a,
-  0xc98a45, 0xd9a55a,
+  0x79eed7, 0x8aa7ff, 0xb3a0ff, 0x72d7ef, 0x9a83f7, 0x79eed7, 0x7799e8,
+  0xb3a0ff, 0x79eed7,
 ];
 /** Length of the recorded hero loop: one full rise and rest of his wave. */
 const FILM_LOOP = (Math.PI * 2) / 0.8;
@@ -203,18 +193,18 @@ const NIGHT: Look = {
   accent: AIR.map(() => GOLD),
   fog: 0.05,
   exposure: 1.05,
-  floor: 0x1d1915,
-  veinBase: "#4c4c4c",
-  veinWarm: "255,214,140",
+  floor: 0x142137,
+  veinBase: "#33435e",
+  veinWarm: "121,238,215",
   veinCool: "255,255,255",
-  sand: 0x4a3a2a,
-  bronze: 0x8a5a2b,
-  stone: 0x15120f,
-  sun: 0xffe7c4,
+  sand: 0x253651,
+  bronze: 0x5a8c99,
+  stone: 0x111d32,
+  sun: 0xd2e1ff,
   sunPower: 1.5,
-  sky: 0xfff1dc,
-  ground: 0xfff1dc,
-  skyPower: 0.35,
+  sky: 0xd2e1ff,
+  ground: 0x8c9cca,
+  skyPower: 0.62,
   env: 0.55,
 };
 /** Golden hour in the hall: low warm sun, pale stone, a different accent at every stop. */
@@ -237,8 +227,8 @@ const LOOKS: Record<string, Look> = {
   // Pergamon: ivory marble, emerald leading, terracotta and bronze in support
   day: day({
     air: [
-      0xeadfcd, 0xe3e3d3, 0xecd9c9, 0xdfe2d4, 0xeadcc4, 0xeed6c8, 0xe0e4d6,
-      0xecdccb, 0xeadfcd,
+      0xdde9f5, 0xe0e9f6, 0xe2dcf3, 0xd7eef0, 0xe3e1f4, 0xd9eae9, 0xe1e8f7,
+      0xe7e3f6, 0xdde9f5,
     ],
     glow: [
       0xf2c58c, 0xe9c98f, 0xf0b98a, 0xe8cc96, 0xf4c88a, 0xeeb58c, 0xe6ca94,
@@ -248,12 +238,12 @@ const LOOKS: Record<string, Look> = {
       0x8e6630, 0x0e5e4b, 0xb4532f, 0x2e7d64, 0x9a6a2c, 0xa2452b, 0x14644f,
       0xb4532f, 0x8e6630,
     ],
-    floor: 0xcdc2b0,
-    sand: 0xc2a983,
-    bronze: 0x8e6630,
-    stone: 0x163a31,
-    sky: 0xfff3dd,
-    ground: 0x8f7556,
+    floor: 0xb8c8dd,
+    sand: 0xb0c2d9,
+    bronze: 0x4b8f92,
+    stone: 0x25425e,
+    sky: 0xe5f4ff,
+    ground: 0x6987a9,
   }),
 };
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
@@ -285,6 +275,14 @@ const ENGINE =
       ]);
 
 export default function World() {
+  const [fallback, setFallback] = useState<"motion" | "unavailable" | "manual" | null>(null);
+  const onFallback = useCallback((reason: "motion" | "unavailable" | "manual") => setFallback(reason), []);
+  if (fallback) return <WorldFallback reason={fallback} onRetry={() => { window.scrollTo(0, 0); setFallback(null); }} />;
+  return <WorldScene onFallback={onFallback} />;
+}
+
+function WorldScene({ onFallback }: { onFallback: (reason: "motion" | "unavailable" | "manual") => void }) {
+  const [activeStop, setActiveStop] = useState(0);
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -317,6 +315,9 @@ export default function World() {
     };
     let disposed = false;
     let cleanup = () => {};
+    const timeout = window.setTimeout(() => {
+      if (!disposed) onFallback("unavailable");
+    }, 14000);
 
     const start = async () => {
       const [THREE, { RoomEnvironment }] = await (ENGINE ??
@@ -337,6 +338,11 @@ export default function World() {
       const calm = window.matchMedia(
         "(prefers-reduced-motion: reduce)",
       ).matches;
+      // No-WebGL and reduced-motion users should never be left on an empty canvas.
+      if (calm && !new URLSearchParams(location.search).has("film")) {
+        onFallback("motion");
+        return;
+      }
       let renderer: THREE_NS.WebGLRenderer;
       try {
         renderer = new THREE.WebGLRenderer({
@@ -345,7 +351,7 @@ export default function World() {
           powerPreference: "high-performance",
         });
       } catch {
-        lift();
+        if (!disposed) onFallback("unavailable");
         return;
       }
       // full sharpness costs too much on large retina screens; start at 1.5 and step down if frames run long
@@ -519,13 +525,13 @@ export default function World() {
         r = 22,
       ) => {
         const g = c.createLinearGradient(0, 0, 0, h);
-        g.addColorStop(0, "rgba(34,29,23,0.96)");
-        g.addColorStop(1, "rgba(17,14,11,0.96)");
+        g.addColorStop(0, "rgba(23,42,65,0.97)");
+        g.addColorStop(1, "rgba(9,18,32,0.97)");
         c.fillStyle = g;
         c.beginPath();
         c.roundRect(3, 3, w - 6, h - 6, r);
         c.fill();
-        c.strokeStyle = "rgba(201,168,106,0.75)";
+        c.strokeStyle = "rgba(121,238,215,0.75)";
         c.lineWidth = 2;
         c.stroke();
       };
@@ -789,12 +795,12 @@ export default function World() {
         const tex = paint(
           (c, w, h) => {
             glass(c, w, h, 26);
-            c.fillStyle = "#f3ede2";
+            c.fillStyle = "#eaf3ff";
             c.font = `600 54px ${SERIF}`;
             c.fillText(g.label, 38, 84);
-            c.fillStyle = "#c9a86a";
+            c.fillStyle = "#79eed7";
             c.fillRect(38, 104, 56, 2);
-            c.fillStyle = "#c2b8a6";
+            c.fillStyle = "#b8cbe5";
             c.font = `500 26px ${TEXT}`;
             wrap(c, g.items.join("  ·  "), 38, 154, w - 76, 39, 5);
           },
@@ -826,7 +832,7 @@ export default function World() {
         const tex = paint(
           (c, w, h) => {
             c.font = `600 50px ${SERIF}`;
-            c.fillStyle = "#f3ede2";
+            c.fillStyle = "#eaf3ff";
             c.textAlign = "center";
             c.textBaseline = "middle";
             c.fillText(text, w / 2, h / 2);
@@ -988,49 +994,52 @@ export default function World() {
       web.add(knot, cage);
       web.position.set(3.6, 1.8, -36);
       scene.add(web);
-      const webLight = new THREE.PointLight(0xffe2b0, 18, 9);
+      const webLight = new THREE.PointLight(0xb3a0ff, 18, 9);
       webLight.position.set(3.6, 3.6, -33.6);
       scene.add(webLight);
 
-      // ---- stop 6: services, three plaques on slender stands
+      // ---- stop 6: six curated service exhibits in a two-tier installation
       platform(-5, -46, 2.9);
       const offers = OFFERS;
       offers.forEach((o, i) => {
         const tex = paint(
           (c, w, h) => {
             glass(c, w, h, 24);
-            c.fillStyle = "#f3ede2";
-            c.font = `600 46px ${SERIF}`;
-            const y = wrap(c, o.title, 40, 84, w - 80, 50, 2);
-            c.fillStyle = "#c9a86a";
-            c.font = `600 124px ${SERIF}`;
-            c.fillText(o.price, 38, y + 96);
+            c.fillStyle = "#eaf3ff";
+            c.font = `600 43px ${SERIF}`;
+            const y = wrap(c, o.title, 40, 78, w - 80, 49, 2);
+            c.fillStyle = "#79eed7";
+            c.font = `600 76px ${SERIF}`;
+            c.fillText(o.price, 38, y + 80, w - 76);
             c.font = `500 25px ${TEXT}`;
-            c.fillText(o.note, 42, y + 142);
-            c.fillStyle = "rgba(201,168,106,0.5)";
+            wrap(c, o.note, 42, y + 128, w - 84, 30, 2);
+            c.fillStyle = "rgba(121,238,215,0.5)";
             c.fillRect(40, y + 176, w - 80, 1);
-            c.fillStyle = "#c2b8a6";
+            c.fillStyle = "#b8cbe5";
             c.font = `500 25px ${TEXT}`;
             wrap(c, o.body, 40, y + 226, w - 80, 37, 5);
-            c.fillStyle = "#f3ede2";
+            c.fillStyle = "#eaf3ff";
             c.font = `600 25px ${TEXT}`;
             c.fillText("Message me on WhatsApp", 40, h - 44);
           },
           520,
           700,
         );
-        const x = -6.9 + i * 1.9;
-        const mesh = plaque(tex, 1.56, 2.1);
-        mesh.position.set(x, 1.68, -46 - Math.abs(i - 1) * 0.35);
-        mesh.lookAt(-6.2 + (i - 1) * 0.5, 1.68, -39.4);
+        const col = i % 3;
+        const row = Math.floor(i / 3);
+        const x = -7.5 + col * 1.65;
+        const y = row === 0 ? 2.65 : 0.95;
+        const mesh = plaque(tex, 1.46, 1.58);
+        mesh.position.set(x, y, -46 - Math.abs(col - 1) * 0.18);
+        mesh.lookAt(-7.3, 1.75, -39.6);
         scene.add(mesh);
         const stand = new THREE.Mesh(
           keep(new THREE.CylinderGeometry(0.012, 0.012, 0.62, 12)),
           gold,
         );
-        stand.position.set(x, 0.33, mesh.position.z);
-        scene.add(stand);
-        hot(mesh, new THREE.Vector3(-6.2, 1.68, -39.4), 0.5, () =>
+        stand.position.set(x, y - 0.85, mesh.position.z);
+        if (row === 1) scene.add(stand);
+        hot(mesh, new THREE.Vector3(-7.3, y, -39.6), 0.3, () =>
           window.open(whatsappLink(o.msg), "_blank", "noopener"),
         );
       });
@@ -1040,11 +1049,11 @@ export default function World() {
       jobs.forEach((j, i) => {
         const tex = paint(
           (c, w, h) => {
-            c.fillStyle = "#c9a86a";
+            c.fillStyle = "#79eed7";
             c.font = `500 30px ${TEXT}`;
             c.fillText(j.period.replace("—", "to"), 40, 76);
             c.fillRect(40, 100, 48, 2);
-            c.fillStyle = "#f3ede2";
+            c.fillStyle = "#eaf3ff";
             c.font = `600 60px ${SERIF}`;
             const y = wrap(
               c,
@@ -1055,10 +1064,10 @@ export default function World() {
               62,
               3,
             );
-            c.fillStyle = "#c2b8a6";
+            c.fillStyle = "#b8cbe5";
             c.font = `500 28px ${TEXT}`;
             wrap(c, j.role.replace(" · ", ", "), 40, y + 6, w - 80, 38, 2);
-            c.fillStyle = "rgba(194,184,166,0.8)";
+            c.fillStyle = "rgba(184,203,229,0.8)";
             c.font = `500 24px ${TEXT}`;
             wrap(
               c,
@@ -1102,20 +1111,20 @@ export default function World() {
         const tex = paint(
           (c, w, h) => {
             glass(c, w, h, 22);
-            c.fillStyle = "#c9a86a";
+            c.fillStyle = "#79eed7";
             c.font = `500 25px ${TEXT}`;
             c.fillText(pr.category.replace(" · ", ", "), 36, 62);
-            c.fillStyle = "#f3ede2";
+            c.fillStyle = "#eaf3ff";
             c.font = `600 62px ${SERIF}`;
             c.fillText(
               pr.title.length > 19 ? `${pr.title.slice(0, 18)}…` : pr.title,
               36,
               138,
             );
-            c.fillStyle = "#c2b8a6";
+            c.fillStyle = "#b8cbe5";
             c.font = `500 23px ${TEXT}`;
             wrap(c, pr.blurb, 36, 190, w - 72, 33, 3);
-            c.fillStyle = "rgba(194,184,166,0.75)";
+            c.fillStyle = "rgba(184,203,229,0.75)";
             c.fillText(
               open ? `Open ${pr.domain}` : "Private product",
               36,
@@ -1323,7 +1332,7 @@ export default function World() {
             (c, w, h) => {
               c.textBaseline = "middle";
               c.textAlign = "center";
-              c.fillStyle = "#c9a86a";
+              c.fillStyle = "#79eed7";
               c.font = `500 64px ${SERIF}`;
               const label = STOPS[n + 1].label;
               const numeral = ROMAN[n + 1];
@@ -1335,7 +1344,7 @@ export default function World() {
               const x0 = (w - (nw + gap * 2 + lw)) / 2;
               c.fillText(numeral, x0 + nw / 2, h / 2 + 4);
               c.fillRect(x0 + nw + gap - 1, h * 0.24, 2, h * 0.52);
-              c.fillStyle = "#f3ede2";
+              c.fillStyle = "#eaf3ff";
               c.font = `600 86px ${SERIF}`;
               c.fillText(label, x0 + nw + gap * 2 + lw / 2, h / 2 + 2);
             },
@@ -1545,7 +1554,7 @@ export default function World() {
               g.addColorStop(1, "#110e0b");
               c.fillStyle = g;
               c.fillRect(0, 0, w, h);
-              c.strokeStyle = "rgba(201,168,106,0.8)";
+              c.strokeStyle = "rgba(121,238,215,0.8)";
               c.lineWidth = 2;
               c.strokeRect(16, 16, w - 32, h - 32);
               // corner traces: a circuit drawn like a carved key
@@ -1568,7 +1577,7 @@ export default function World() {
                 c.stroke();
                 c.beginPath();
                 c.arc(ox + sx * 30, oy + sy * 14, 3, 0, Math.PI * 2);
-                c.fillStyle = "rgba(201,168,106,0.9)";
+                c.fillStyle = "rgba(121,238,215,0.9)";
                 c.fill();
               }
               c.textAlign = "center";
@@ -1742,6 +1751,11 @@ export default function World() {
       };
       window.addEventListener("click", onClick);
 
+      const onContextLost = (event: Event) => {
+        event.preventDefault();
+        if (!disposed) onFallback("unavailable");
+      };
+      cv.addEventListener("webglcontextlost", onContextLost);
       const fit = () => {
         const w = window.innerWidth;
         const h = window.innerHeight;
@@ -1825,6 +1839,7 @@ export default function World() {
       let frames = 0;
       let t = 0;
       let shown = false;
+      let currentStop = -1;
       const told = new Set<string>();
       // a read-only peek at the talking heads, for checking them from the console
       (window as unknown as { __worldTalk?: () => unknown }).__worldTalk = () =>
@@ -2065,6 +2080,12 @@ export default function World() {
           .set(tone.glow[i])
           .lerp(glowTo.set(tone.glow[i + 1]), u);
 
+        const nearest = u < 0.5 ? i : i + 1;
+        if (nearest !== currentStop && !disposed) {
+          currentStop = nearest;
+          setActiveStop(nearest);
+        }
+
         // words: each stop's text shows while the camera is near it
         for (const s of STOPS) {
           const d = Math.abs(p - s.p);
@@ -2076,6 +2097,7 @@ export default function World() {
             el.style.filter =
               o < 1 ? `blur(${((1 - o) * 6).toFixed(1)}px)` : "";
             el.style.pointerEvents = o > 0.6 ? "auto" : "none";
+            el.inert = o <= 0.6;
           }
           dots.get(s.id)?.setAttribute("data-on", d < 0.06 ? "1" : "0");
         }
@@ -2094,6 +2116,7 @@ export default function World() {
         }
         if (!shown) {
           shown = true;
+          window.clearTimeout(timeout);
           lift();
           performance.mark("w:shown");
         }
@@ -2106,6 +2129,22 @@ export default function World() {
         }
       };
       document.addEventListener("visibilitychange", run);
+      cleanup = () => {
+        cancelAnimationFrame(raf);
+        document.removeEventListener("visibilitychange", run);
+        window.removeEventListener("pointermove", onMove);
+        window.removeEventListener("click", onClick);
+        window.removeEventListener("resize", fit);
+        root.removeEventListener("click", onJump);
+        cv.removeEventListener("webglcontextlost", onContextLost);
+        for (const who of people) {
+          who.video?.pause();
+          who.video?.removeAttribute("src");
+        }
+        for (const d of disposables) d.dispose();
+        renderer.dispose();
+      };
+
       // compile every shader off the main thread where the browser allows it, and wait for his picture
       await Promise.race([
         Promise.all([
@@ -2123,35 +2162,23 @@ export default function World() {
           prev = (sec - 1 / 24) * 1000;
           frame(sec * 1000);
         };
+        window.clearTimeout(timeout);
         lift();
       } else run();
 
-      cleanup = () => {
-        cancelAnimationFrame(raf);
-        document.removeEventListener("visibilitychange", run);
-        window.removeEventListener("pointermove", onMove);
-        window.removeEventListener("click", onClick);
-        window.removeEventListener("resize", fit);
-        root.removeEventListener("click", onJump);
-        for (const who of people) {
-          who.video?.pause();
-          who.video?.removeAttribute("src");
-        }
-        for (const d of disposables) d.dispose();
-        renderer.dispose();
-      };
-      if (disposed) cleanup();
+
     };
 
-    start().catch(lift);
+    start().catch(() => { if (!disposed) onFallback("unavailable"); });
     return () => {
       disposed = true;
+      window.clearTimeout(timeout);
       cleanup();
     };
-  }, []);
+  }, [onFallback]);
 
   const panel =
-    "pointer-events-none fixed inset-x-0 bottom-24 z-10 px-5 opacity-0 [text-shadow:0_1px_18px_rgba(var(--hero-veil),0.95),0_0_2px_rgba(var(--hero-veil),0.8)] sm:inset-x-auto sm:bottom-16 sm:left-[6vw] sm:max-w-xl sm:px-0";
+    "world-panel pointer-events-none fixed inset-x-0 bottom-32 z-10 px-5 opacity-0 [text-shadow:0_1px_18px_rgba(var(--hero-veil),0.95),0_0_2px_rgba(var(--hero-veil),0.8)] sm:inset-x-auto sm:bottom-28 sm:left-[6vw] sm:max-w-xl sm:px-0";
   const lede = "mt-5 text-lg leading-relaxed text-fg-soft";
   const kicker = "mb-3 text-base text-accent";
   const h2 = "lux-serif text-[2.6rem] sm:text-7xl";
@@ -2182,7 +2209,7 @@ export default function World() {
         style={{ transform: "scaleX(0)" }}
       />
 
-      <header className="fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-4 px-5 py-4 sm:px-[6vw]">
+      <header className="world-nav fixed inset-x-0 top-0 z-20 flex items-center justify-between gap-3 px-5 py-3 sm:px-[6vw]">
         <a href="#" data-go="arrival" className="lux-serif text-2xl text-fg">
           Ali Hassan
         </a>
@@ -2209,6 +2236,7 @@ export default function World() {
             Full site
           </Link>
           <SoundToggle />
+          <button type="button" onClick={() => onFallback("manual")} className="btn btn-quiet !px-3 !py-2 text-sm">2D view</button>
           <a
             href="/Ali_Hassan_Resume.pdf"
             download
@@ -2221,7 +2249,7 @@ export default function World() {
 
       {/* where you are in the walk */}
       <ol
-        className="fixed right-4 top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-3 sm:flex"
+        className="fixed right-4 top-1/2 z-20 hidden -translate-y-1/2 flex-col gap-3 xl:flex"
         aria-label="Progress"
       >
         {STOPS.map((s) => (
@@ -2230,7 +2258,8 @@ export default function World() {
               href="#"
               data-go={s.id}
               data-dot={s.id}
-              data-on="0"
+              data-on={activeStop === STOPS.indexOf(s) ? "1" : "0"}
+              aria-current={activeStop === STOPS.indexOf(s) ? "step" : undefined}
               className="world-dot group flex items-center justify-end gap-3"
               aria-label={s.label}
             >
@@ -2243,14 +2272,25 @@ export default function World() {
         ))}
       </ol>
 
+      <div className="world-controls" aria-label="Walkthrough controls">
+        <a className="btn btn-quiet" href="#" data-go={STOPS[Math.max(0, activeStop - 1)].id} aria-disabled={activeStop === 0} onClick={activeStop === 0 ? (e) => e.preventDefault() : undefined}>Previous</a>
+        <div className="world-progress">
+          <label htmlFor="world-select">Scene {activeStop + 1} of {STOPS.length}</label>
+          <select id="world-select" value={STOPS[activeStop].id} onChange={(e) => rootRef.current?.querySelector<HTMLElement>(`[data-dot="${e.target.value}"]`)?.click()}>
+            {STOPS.map((stop) => <option key={stop.id} value={stop.id}>{stop.label}</option>)}
+          </select>
+        </div>
+        <a className="btn btn-primary" href="#" data-go={STOPS[Math.min(STOPS.length - 1, activeStop + 1)].id} aria-disabled={activeStop === STOPS.length - 1} onClick={activeStop === STOPS.length - 1 ? (e) => e.preventDefault() : undefined}>Next</a>
+      </div>
+
       <section data-stop="arrival" className={panel} style={{ opacity: 1 }}>
         <p className="mb-4 text-lg text-fg-soft">
           Ali Hassan, senior full stack and AI engineer
         </p>
         <h1 className="lux-serif text-5xl sm:text-[5.2rem]">
-          I build the product, the backend it runs on, and the AI inside it.
+          Software. AI. Mobile. Digital commerce.
         </h1>
-        <p className={lede}>Scroll to walk through my work.</p>
+        <p className={lede}>Scroll or use the scene controls to explore my studio.</p>
       </section>
 
       <section data-stop="skills" className={panel}>
@@ -2311,9 +2351,9 @@ export default function World() {
       <section data-stop="services" className={panel}>
         <h2 className={h2}>Hire me directly</h2>
         <p className={`${lede} hidden sm:block`}>
-          Three ways to work with me. Click a plaque to message me about it on
-          WhatsApp.
+          Explore six service exhibits. Select one to start a conversation, or browse specific packages, pricing and milestones.
         </p>
+        <Link className="btn btn-primary mt-4" href="/#services">Full service catalogue & pricing</Link>
         <div className={rail}>
           {OFFERS.map((o) => (
             <a
@@ -2427,8 +2467,11 @@ export default function World() {
           >
             WhatsApp
           </a>
-          <Link className="btn btn-quiet" href="/">
-            Full details
+          <Link className="btn btn-quiet" href="/#estimate">
+            Book a $5 consultation
+          </Link>
+          <Link className="btn btn-quiet" href="/#contact">
+            Project inquiry
           </Link>
           <a
             className="btn btn-quiet md:hidden"
@@ -2460,7 +2503,7 @@ export default function World() {
           className="absolute inset-0 hidden h-full w-full scale-110 object-cover object-[70%_center] opacity-60 blur-2xl dark:block"
         />
         <p className="lux-serif absolute inset-x-0 bottom-[16vh] text-center text-xl text-accent">
-          Lighting the hall
+          Opening the studio
         </p>
       </div>
 

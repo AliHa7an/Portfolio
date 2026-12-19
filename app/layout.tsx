@@ -13,7 +13,7 @@ export const metadata: Metadata = {
   metadataBase: new URL("https://alihexan.com"),
   title,
   description:
-    "Ali Hassan builds production web, mobile and AI systems: React, Next.js, NestJS, Python, AI agents and voice assistants. Seven years, six companies, clients on four continents.",
+    "Ali Hassan builds web, mobile and AI systems, Shopify stores, Etsy and Daraz listings, and helps with Google Play and App Store submissions. Book a $5 consultation.",
   keywords: [
     "Ali Hassan",
     "Full Stack Developer",
@@ -31,6 +31,11 @@ export const metadata: Metadata = {
     "Vapi",
     "Node.js",
     "AWS",
+    "Shopify store design",
+    "Etsy product listings",
+    "Daraz seller onboarding",
+    "App Store publishing",
+    "Google Play Console",
     "Remote Developer",
     "Pakistan Developer",
   ],
