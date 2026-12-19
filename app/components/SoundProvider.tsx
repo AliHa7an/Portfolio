@@ -402,7 +402,7 @@ export function SoundToggle() {
         className={pill}
       >
         {voice ? <Volume2 size={17} aria-hidden /> : <VolumeX size={17} aria-hidden />}
-        <span className="hidden xl:inline">{voice ? "Voice on" : "Voice off"}</span>
+        <span className="hidden 2xl:inline">{voice ? "Voice on" : "Voice off"}</span>
       </button>
       <button
         type="button"
@@ -420,7 +420,7 @@ export function SoundToggle() {
         ) : (
           <Music size={17} className="opacity-50" aria-hidden />
         )}
-        <span className="hidden xl:inline">{music ? "Music on" : "Music off"}</span>
+        <span className="hidden 2xl:inline">{music ? "Music on" : "Music off"}</span>
       </button>
     </>
   );

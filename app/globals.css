@@ -210,7 +210,8 @@ body {
   so it costs nothing on the main thread; browsers without it show the rows.
 */
 @keyframes rise {
-  from { opacity: 0; transform: translateY(26px); }
+  /* rows stand up from the floor like tablets as they come into view */
+  from { opacity: 0; transform: perspective(1200px) translate3d(0, 46px, -90px) rotateX(16deg); }
   to { opacity: 1; transform: none; }
 }
 @supports (animation-timeline: view()) {
@@ -218,7 +219,8 @@ body {
     .rise {
       animation: rise linear both;
       animation-timeline: view();
-      animation-range: entry 0% entry 38%;
+      animation-range: entry 0% entry 42%;
+      transform-origin: 50% 100%;
     }
   }
 }
@@ -301,4 +303,119 @@ body {
 }
 .details-page .section {
   background: transparent;
+}
+
+/* ---------- home: the film of the hall ---------- */
+.hall-video {
+  opacity: 0;
+  transition: opacity 1.4s ease;
+}
+.hall-video[data-on="1"] {
+  opacity: 1;
+}
+.hall-fade {
+  background:
+    linear-gradient(180deg, rgba(12, 10, 7, 0.72) 0%, rgba(12, 10, 7, 0) 18%),
+    linear-gradient(90deg, rgba(12, 10, 7, 0.9) 0%, rgba(12, 10, 7, 0.62) 34%, rgba(12, 10, 7, 0) 62%),
+    linear-gradient(180deg, rgba(12, 10, 7, 0) 62%, rgba(12, 10, 7, 0.8) 88%, var(--bg) 100%);
+}
+@media (max-width: 767px) {
+  .hall-fade {
+    background:
+      linear-gradient(180deg, rgba(12, 10, 7, 0.7) 0%, rgba(12, 10, 7, 0) 20%),
+      linear-gradient(180deg, rgba(12, 10, 7, 0) 30%, rgba(12, 10, 7, 0.86) 62%, var(--bg) 100%);
+  }
+}
+@keyframes hall-in {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(6px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes hall-dolly {
+  from { transform: scale(1.1); }
+  to { transform: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hall-in {
+    animation: hall-in 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .hall-plate > img,
+  .hall-plate > video {
+    animation: hall-dolly 3.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+}
+.hall-ghost {
+  color: #f3ede2;
+  border: 1px solid rgba(243, 237, 226, 0.32);
+  background: rgba(12, 10, 7, 0.35);
+  backdrop-filter: blur(8px);
+}
+.hall-ghost:hover {
+  border-color: #c9a86a;
+}
+
+/* the tab into the 3D walk: a bronze pill with a small flame */
+.walk-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.35rem 0.85rem;
+  border: 1px solid rgba(201, 168, 106, 0.55);
+  border-radius: 999px;
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #e3c58a;
+  transition: background 0.3s ease, color 0.3s ease;
+}
+.walk-tab::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #ffb15c;
+  box-shadow: 0 0 10px 2px rgba(255, 157, 77, 0.7);
+}
+.walk-tab:hover {
+  background: rgba(201, 168, 106, 0.14);
+  color: #f3ede2;
+}
+
+/* cards lean toward the pointer, lit where it rests */
+.details-page article,
+.details-page .raised,
+#projects li > a,
+#projects li > div {
+  transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.details-page [data-lit="1"] {
+  transition: transform 0.12s linear;
+  background-image: radial-gradient(22rem 22rem at var(--mx, 50%) var(--my, 50%), rgba(255, 190, 110, 0.1), transparent 70%);
+}
+
+/* between rooms: a meander inlaid in bronze, instead of a plain hairline */
+.details-page .section + .section {
+  border-top: 0;
+}
+.details-page .section + .section::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: 14px;
+  opacity: 0.38;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M0 13H14V1H26V9H18V5H22' fill='none' stroke='%23c9a86a' stroke-width='1.2'/%3E%3Cpath d='M0 13.5H28M0 .5H28' stroke='%23c9a86a' stroke-width='.6'/%3E%3C/svg%3E") repeat-x center / 28px 14px;
+}
+
+/* a whisper of stone grain over the whole record */
+.details-page {
+  position: relative;
+}
+.details-page::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: 0.05;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .75 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }

@@ -46,8 +46,8 @@ export default function Navbar() {
     <header
       className={`fixed inset-x-0 top-0 z-50 transition-colors ${
         scrolled || open
-          ? "bg-bg/92 backdrop-blur border-b border-line"
-          : "border-b border-transparent"
+          ? "bg-bg/88 backdrop-blur-md border-b border-line"
+          : "border-b border-transparent text-[#f3ede2]"
       }`}
     >
       <nav
@@ -56,16 +56,16 @@ export default function Navbar() {
       >
         <Link
           href="/"
-          className="font-display text-xl font-bold tracking-tight"
+          className="font-display whitespace-nowrap text-xl font-bold tracking-tight"
         >
           Ali Hassan
         </Link>
 
-        <ul className="hidden items-center gap-6 lg:flex">
+        <ul className="hidden items-center gap-5 whitespace-nowrap lg:flex">
           {links.map((l) => (
             <li key={l.id}>
               <a
-                href={`/details#${l.id}`}
+                href={`/#${l.id}`}
                 aria-current={active === l.id ? "true" : undefined}
                 className={`text-[0.95rem] transition-colors hover:text-fg ${
                   active === l.id
@@ -78,11 +78,8 @@ export default function Navbar() {
             </li>
           ))}
           <li>
-            <Link
-              href="/"
-              className="text-[0.95rem] font-semibold text-accent transition-colors hover:text-fg"
-            >
-              Home
+            <Link href="/world" className="walk-tab">
+              3D walk
             </Link>
           </li>
         </ul>
@@ -93,7 +90,7 @@ export default function Navbar() {
           <a
             href="/Ali_Hassan_Resume.pdf"
             download
-            className="btn btn-primary hidden !py-2.5 md:inline-flex"
+            className="btn btn-primary hidden whitespace-nowrap !py-2.5 md:inline-flex"
           >
             Download résumé
           </a>
@@ -114,7 +111,7 @@ export default function Navbar() {
           {links.map((l) => (
             <li key={l.id} className="border-t border-line">
               <a
-                href={`/details#${l.id}`}
+                href={`/#${l.id}`}
                 onClick={() => setOpen(false)}
                 className="display block py-3 text-3xl"
               >
@@ -124,11 +121,11 @@ export default function Navbar() {
           ))}
           <li className="border-t border-line pt-5 md:hidden">
             <Link
-              href="/"
+              href="/world"
               onClick={() => setOpen(false)}
               className="display block py-3 text-3xl text-accent"
             >
-              Home
+              3D walk
             </Link>
             <a
               href="/Ali_Hassan_Resume.pdf"

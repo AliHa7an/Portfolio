@@ -173,6 +173,8 @@ const GLOW = [
   0xd9a55a, 0xc98a45, 0xe0b070, 0xcf7f45, 0xd8b987, 0xc9703f, 0xd9a55a,
   0xc98a45, 0xd9a55a,
 ];
+/** Length of the recorded hero loop: one full rise and rest of his wave. */
+const FILM_LOOP = (Math.PI * 2) / 0.8;
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
 /** What the engraved tablets along the walk record. Every one is a fact about his work. */
 const RECORD: [string, string][] = [
@@ -191,6 +193,15 @@ const RECORD: [string, string][] = [
   ["Supabase", "auth, data and realtime, hands on"],
   ["12 PM to 12 AM", "Pakistan time, the hours I am reachable"],
 ];
+
+/** Start fetching the 3D engine the moment this page's code runs, not after it mounts. */
+const ENGINE =
+  typeof window === "undefined"
+    ? null
+    : Promise.all([
+        import("three") as Promise<typeof THREE_NS>,
+        import("three/examples/jsm/environments/RoomEnvironment.js"),
+      ]);
 
 export default function World() {
   const rootRef = useRef<HTMLDivElement>(null);
@@ -227,16 +238,19 @@ export default function World() {
     let cleanup = () => {};
 
     const start = async () => {
-      const [THREE, { RoomEnvironment }] = await Promise.all([
-        import("three") as Promise<typeof THREE_NS>,
-        import("three/examples/jsm/environments/RoomEnvironment.js"),
-      ]);
+      const [THREE, { RoomEnvironment }] = await (ENGINE ??
+        Promise.all([
+          import("three") as Promise<typeof THREE_NS>,
+          import("three/examples/jsm/environments/RoomEnvironment.js"),
+        ]));
+      performance.mark("w:three");
       await Promise.all([
         document.fonts.load(`600 40px ${SERIF}`),
         document.fonts.load(`500 28px ${TEXT}`),
         document.fonts.ready,
       ]).catch(() => {});
       if (disposed) return;
+      performance.mark("w:fonts");
 
       const small = window.matchMedia("(max-width: 760px)").matches;
       const calm = window.matchMedia(
@@ -253,12 +267,16 @@ export default function World() {
         lift();
         return;
       }
-      renderer.setPixelRatio(
-        Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2),
-      );
+      // full sharpness costs too much on large retina screens; start at 1.5 and step down if frames run long
+      let ratio = Math.min(window.devicePixelRatio || 1, 1.5);
+      renderer.setPixelRatio(ratio);
       renderer.setClearColor(INK);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.05;
+      renderer.toneMappingExposure = new URLSearchParams(
+        window.location.search,
+      ).has("film")
+        ? 0.92
+        : 1.05;
 
       const scene = new THREE.Scene();
       scene.fog = new THREE.FogExp2(INK, 0.05);
@@ -470,6 +488,8 @@ export default function World() {
 
       // ---- Ali: a standing cut-out that faces the camera, with a faint reflection in the floor
       const loader = new THREE.TextureLoader();
+      /** The first avatar must be there when the hall opens, so he never pops in. */
+      const faces: Promise<void>[] = [];
       type Person = {
         id: string;
         m: THREE_NS.Mesh;
@@ -495,7 +515,16 @@ export default function World() {
         z: number,
         height = 1.86,
       ) => {
-        const tex = keep(loader.load(`/world/hassan-${pose}-v3.webp`));
+        let done = () => {};
+        if (id === "arrival") faces.push(new Promise<void>((r) => (done = r)));
+        const tex = keep(
+          loader.load(
+            `/world/hassan-${pose}-v3.webp`,
+            () => done(),
+            undefined,
+            () => done(),
+          ),
+        );
         tex.colorSpace = THREE.SRGBColorSpace;
         const width = height * 0.6;
         const geo = keep(new THREE.PlaneGeometry(width, height, 36, 60));
@@ -1058,7 +1087,7 @@ export default function World() {
       veins.repeat.set(30, 30);
       const floorMat = floor.material as THREE_NS.MeshStandardMaterial;
       floorMat.map = veins;
-      floorMat.color.set(0x2a2622);
+      floorMat.color.set(0x1d1915);
 
       const camRoute = new THREE.CatmullRomCurve3(
         STOPS.map((s) => new THREE.Vector3(...s.pos)),
@@ -1316,7 +1345,7 @@ export default function World() {
       const footGeo = keep(new THREE.CylinderGeometry(0.2, 0.24, 0.06, 24));
       const flames: {
         o: THREE_NS.Object3D;
-        lamp: THREE_NS.PointLight | null;
+        at: THREE_NS.Vector3;
         s: number;
       }[] = [];
       centres.forEach((c, n) => {
@@ -1351,16 +1380,20 @@ export default function World() {
           }
           fire.add(foot, stand, bowl, flame);
           scene.add(fire);
-          let lamp: THREE_NS.PointLight | null = null;
-          if (!small && lit === 0) {
-            lamp = new THREE.PointLight(0xff9d4d, 16, 13, 2);
-            lamp.position.set(x, 2.1, z);
-            scene.add(lamp);
-          }
-          flames.push({ o: flame, lamp, s: n * 3.1 + lit * 1.7 });
+          flames.push({
+            o: flame,
+            at: new THREE.Vector3(x, 2.1, z),
+            s: n * 3.1 + lit * 1.7,
+          });
           lit++;
         }
       });
+
+      // one warm light follows the walk from fire to fire: far cheaper than a light in every brazier
+      const torch = new THREE.PointLight(0xff9d4d, 20, 14, 2);
+      scene.add(torch);
+      let nearFire = flames[0];
+      if (nearFire) torch.position.copy(nearFire.at);
 
       // tablets of record: each stone states one fact about his work
       const slabGeo = keep(new THREE.BoxGeometry(0.98, 1.36, 0.12));
@@ -1552,6 +1585,7 @@ export default function World() {
 
       // ---- interaction
       const pointer = new THREE.Vector2(0, 0);
+      const film = new URLSearchParams(window.location.search).has("film");
       const ndc = new THREE.Vector2(9, 9);
       const onMove = (e: PointerEvent) => {
         pointer.set(
@@ -1655,6 +1689,9 @@ export default function World() {
       let p = progress();
       let raf = 0;
       let prev = 0;
+      let vel = 0;
+      let slow = 0;
+      let frames = 0;
       let t = 0;
       let shown = false;
       const told = new Set<string>();
@@ -1675,16 +1712,28 @@ export default function World() {
         ? Object.values(TALK).find((c) => c.who === forcedWho)
         : undefined;
 
+      performance.mark("w:built");
       const frame = (now: number) => {
-        raf = requestAnimationFrame(frame);
+        if (!film) raf = requestAnimationFrame(frame);
         const dt = prev
           ? Math.max(0, Math.min(0.05, (now - prev) / 1000))
           : 0.016;
         prev = now;
-        t += dt;
+        t = film ? now / 1000 : t + dt;
+        if (film) {
+          // filming the home page's hero plate: a slow, looping drift instead of the pointer
+          const a = (Math.PI * 2 * t) / FILM_LOOP;
+          pointer.set(Math.sin(a) * 0.75, Math.sin(a * 2) * 0.3);
+        }
 
         // camera: ease along the path as the page scrolls, lingering at each stop
-        p += (progress() - p) * (1 - Math.exp(-dt * (calm ? 30 : 3.4)));
+        if (calm) p = progress();
+        else {
+          // a critically damped spring: it eases in and out instead of lurching after each scroll tick
+          const w = 4.2;
+          vel += ((progress() - p) * w * w - 2 * w * vel) * dt;
+          p += vel * dt;
+        }
         let i = 0;
         while (i < end - 1 && p > stops[i + 1].p) i++;
         const u = smooth(
@@ -1701,6 +1750,15 @@ export default function World() {
           pos.z,
         );
         camera.lookAt(look.x + drift.x * 0.14, look.y, look.z);
+        if (film) {
+          // the hero plate: closer, lower, him on the right third, the hall falling away behind
+          camera.position.set(
+            -0.55 + drift.x * 0.35,
+            1.22 - drift.y * 0.12,
+            2.75 + Math.sin((Math.PI * 2 * t) / FILM_LOOP) * 0.12,
+          );
+          camera.lookAt(-0.05 + drift.x * 0.12, 1.12, 0);
+        }
 
         // Ali faces the camera and breathes
         const sp = speech.get();
@@ -1851,6 +1909,13 @@ export default function World() {
           (drift.y * 0.5 - web.rotation.x) * (1 - Math.exp(-dt * 4));
 
         dust.position.y = Math.sin(t * 0.2) * 0.25;
+        // the torch light glides to the fire nearest what the camera is looking at
+        for (const f of flames)
+          if (
+            f.at.distanceToSquared(look) < nearFire.at.distanceToSquared(look)
+          )
+            nearFire = f;
+        if (nearFire) torch.position.lerp(nearFire.at, 1 - Math.exp(-dt * 2.5));
         // the hall: fires flicker, and the air takes each stop's colour
         if (!calm)
           for (const f of flames) {
@@ -1858,7 +1923,7 @@ export default function World() {
               Math.sin(t * 11 + f.s) * 0.5 + Math.sin(t * 17.3 + f.s * 2) * 0.5;
             f.o.scale.set(1 + k * 0.08, 1 + k * 0.16, 1 + k * 0.08);
             f.o.rotation.y = t * 0.8 + f.s;
-            if (f.lamp) f.lamp.intensity = 16 + k * 3.5;
+            if (f === nearFire) torch.intensity = 20 + k * 4;
           }
         air.copy(airTo.set(AIR[i])).lerp(airTo.set(AIR[i + 1]), u);
         (scene.fog as THREE_NS.FogExp2).color.copy(air);
@@ -1885,9 +1950,20 @@ export default function World() {
         if (bar) bar.style.transform = `scaleX(${p})`;
 
         renderer.render(scene, camera);
+        // if frames keep running long, draw fewer pixels
+        if (shown && dt > 0.026) slow++;
+        if (++frames % 90 === 0) {
+          if (slow > 30 && ratio > 1) {
+            ratio = Math.max(1, ratio - 0.25);
+            renderer.setPixelRatio(ratio);
+            fit();
+          }
+          slow = 0;
+        }
         if (!shown) {
           shown = true;
           lift();
+          performance.mark("w:shown");
         }
       };
       const run = () => {
@@ -1898,7 +1974,25 @@ export default function World() {
         }
       };
       document.addEventListener("visibilitychange", run);
-      run();
+      // compile every shader off the main thread where the browser allows it, and wait for his picture
+      await Promise.race([
+        Promise.all([
+          renderer.compileAsync(scene, camera).catch(() => {}),
+          ...faces,
+        ]),
+        new Promise((r) => setTimeout(r, 2500)),
+      ]);
+      if (disposed) return;
+      if (film) {
+        // a frame on demand at an exact time, for recording the hero plate
+        (window as unknown as { __film?: (s: number) => void }).__film = (
+          sec: number,
+        ) => {
+          prev = (sec - 1 / 24) * 1000;
+          frame(sec * 1000);
+        };
+        lift();
+      } else run();
 
       cleanup = () => {
         cancelAnimationFrame(raf);
@@ -1976,6 +2070,9 @@ export default function World() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
+          <Link href="/" className="btn btn-quiet !py-2.5">
+            Full site
+          </Link>
           <SoundToggle />
           <a
             href="/Ali_Hassan_Resume.pdf"
@@ -2125,7 +2222,7 @@ export default function World() {
             </div>
           ))}
         </div>
-        <Link className="btn btn-quiet mt-6" href="/details#experience">
+        <Link className="btn btn-quiet mt-6" href="/#experience">
           Read what I did at each
         </Link>
       </section>
@@ -2173,7 +2270,7 @@ export default function World() {
             );
           })}
         </div>
-        <Link className="btn btn-quiet mt-6" href="/details#projects">
+        <Link className="btn btn-quiet mt-6" href="/#projects">
           See all projects
         </Link>
       </section>
@@ -2195,7 +2292,7 @@ export default function World() {
           >
             WhatsApp
           </a>
-          <Link className="btn btn-quiet" href="/details">
+          <Link className="btn btn-quiet" href="/">
             Full details
           </Link>
           <a
@@ -2211,9 +2308,20 @@ export default function World() {
       {/* opens from black once the scene is drawn */}
       <div
         ref={veilRef}
-        className="pointer-events-none fixed inset-0 z-40 bg-[#0b0a09] transition-opacity duration-[1400ms] ease-out"
+        className="pointer-events-none fixed inset-0 z-40 overflow-hidden bg-[#0c0a07] transition-opacity duration-[1100ms] ease-out"
         aria-hidden
-      />
+      >
+        {/* the hall, out of focus, while the real one is built: it sharpens into the scene */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/home/hall-poster-800.webp"
+          alt=""
+          className="absolute inset-0 h-full w-full scale-110 object-cover object-[70%_center] opacity-60 blur-2xl"
+        />
+        <p className="lux-serif absolute inset-x-0 bottom-[16vh] text-center text-xl text-[#e3c58a] opacity-80">
+          Lighting the hall
+        </p>
+      </div>
 
       {/* The scroll track: its height is the length of the walk. */}
       <div ref={trackRef} style={{ height: "980vh" }} aria-hidden />
