@@ -15,7 +15,7 @@ export default function Home() {
         rel="preload"
         as="image"
         href="/home/hall-day-still.webp"
-        imageSrcSet="/home/hall-day-still-800.webp 800w, /home/hall-day-still.webp 1600w"
+        imageSrcSet="/home/hall-day-still-800.webp 800w, /home/hall-day-still.webp 1920w"
         imageSizes="100vw"
         fetchPriority="high"
       />

@@ -111,7 +111,7 @@ export default function HallHero() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/home/hall-day-still.webp"
-          srcSet="/home/hall-day-still-800.webp 800w, /home/hall-day-still.webp 1600w"
+          srcSet="/home/hall-day-still-800.webp 800w, /home/hall-day-still.webp 1920w"
           sizes="100vw"
           alt=""
           fetchPriority="high"
@@ -120,7 +120,7 @@ export default function HallHero() {
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
           src="/home/hall-night-still.webp"
-          srcSet="/home/hall-night-still-800.webp 800w, /home/hall-night-still.webp 1600w"
+          srcSet="/home/hall-night-still-800.webp 800w, /home/hall-night-still.webp 1920w"
           sizes="100vw"
           alt=""
           loading="lazy"
