@@ -14,18 +14,18 @@ export default function Home() {
       <link
         rel="preload"
         as="image"
-        href="/home/hall-day-still.webp"
-        imageSrcSet="/home/hall-day-still-800.webp 800w, /home/hall-day-still.webp 1920w"
+        href="/home/hall-night-still.webp"
+        imageSrcSet="/home/hall-night-still-800.webp 800w, /home/hall-night-still.webp 1920w"
         imageSizes="100vw"
         fetchPriority="high"
       />
       <HallHero />
       <div className="details-page">
+        <Services />
+        <Projects />
         <About />
         <Skills />
-        <Services />
         <Experience />
-        <Projects />
         <Contact />
       </div>
       <Depth />

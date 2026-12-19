@@ -126,7 +126,7 @@ export const SHIPPED = [
 export const GUIDE_LINES: Record<string, string> = {
   about: "This is how I work: end to end, from system design to the cloud it runs on.",
   skills: "This is my toolkit. Let me take you through it.",
-  services: "You can hire me directly. Websites and stores are a fixed 120 dollars, AI agents and bots are quoted per project, and a consultation call is 5 dollars for 10 minutes.",
+  services: "Hire me for software development, AI automation, mobile apps, online stores, Etsy and Daraz support, and app publishing. A consultation starts at five dollars for ten minutes. Browse my service catalogue for details.",
   experience: "Six companies since 2018. Each entry shows what I owned and the stack I used.",
   projects: "Real products with real users. The ones with a live link open in a new tab.",
   contact: "That's me. If you have a role or a product in mind, write to me, or message me on WhatsApp.",
@@ -145,7 +145,7 @@ export function askGuide(text: string, row?: string) {
 
 /** What he says when a visitor first interacts with the page. */
 export const HERO_INTRO =
-  "Hi, I'm Ali Hassan. I build the product, the backend it runs on, and the AI inside it. Scroll down and I will talk you through my work.";
+  "Hi, I'm Ali Hassan. I build software, mobile apps, AI systems and online businesses. Explore my studio to see what I can build with you.";
 
 /** Skills table rows, each with the line he speaks about it. */
 export const SKILL_GROUPS = [

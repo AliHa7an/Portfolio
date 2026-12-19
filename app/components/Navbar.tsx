@@ -7,11 +7,11 @@ import ThemeToggle from "./ThemeToggle";
 import { SoundToggle } from "./SoundProvider";
 
 const links = [
+  { id: "services", label: "Services" },
+  { id: "projects", label: "Work" },
   { id: "about", label: "About" },
   { id: "skills", label: "Skills" },
-  { id: "services", label: "Services" },
   { id: "experience", label: "Experience" },
-  { id: "projects", label: "Work" },
   { id: "contact", label: "Contact" },
 ];
 
@@ -119,7 +119,7 @@ export default function Navbar() {
               </a>
             </li>
           ))}
-          <li className="border-t border-line pt-5 md:hidden">
+          <li className="border-t border-line pt-5">
             <Link
               href="/world"
               onClick={() => setOpen(false)}
