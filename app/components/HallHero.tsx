@@ -29,34 +29,36 @@ export default function HallHero() {
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
-    // previewing a palette: show that palette's still of the hall, no film
-    const preview = new URLSearchParams(window.location.search).get("palette");
-    if (preview) {
-      const img = v.parentElement?.querySelector("img");
-      if (img) {
-        img.removeAttribute("srcset");
-        img.src = `/home/preview-${preview}.webp`;
-      }
-      return;
-    }
     const nav = navigator as Navigator & {
       connection?: { saveData?: boolean };
     };
     if (nav.connection?.saveData) return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    // golden-hour film in the light theme, the torch-lit one at night
+    let started = false;
     const load = () => {
-      v.src =
-        window.innerWidth < 900 ? "/home/hall-854.mp4" : "/home/hall-1280.mp4";
+      started = true;
+      const night = document.documentElement.classList.contains("dark");
+      const size = window.innerWidth < 900 ? "854" : "1280";
+      const src = `/home/hall-${night ? "night" : "day"}-${size}.mp4`;
+      if (v.getAttribute("src") === src) return;
+      v.removeAttribute("data-on");
+      v.src = src;
       v.play().catch(() => {});
     };
     const onPlay = () => v.setAttribute("data-on", "1");
     v.addEventListener("playing", onPlay);
+    const theme = new MutationObserver(() => started && load());
+    theme.observe(document.documentElement, { attributeFilter: ["class"] });
     if (document.readyState === "complete") setTimeout(load, 200);
     else
       window.addEventListener("load", () => setTimeout(load, 200), {
         once: true,
       });
-    return () => v.removeEventListener("playing", onPlay);
+    return () => {
+      v.removeEventListener("playing", onPlay);
+      theme.disconnect();
+    };
   }, []);
 
   // depth: the hall moves against the pointer and falls back as you scroll away; the words move less
@@ -108,12 +110,21 @@ export default function HallHero() {
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/home/hall-poster.webp"
-          srcSet="/home/hall-poster-800.webp 800w, /home/hall-poster.webp 1600w"
+          src="/home/hall-day-poster.webp"
+          srcSet="/home/hall-day-poster-800.webp 800w, /home/hall-day-poster.webp 1600w"
           sizes="100vw"
           alt=""
           fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover object-[70%_center]"
+          className="absolute inset-0 h-full w-full object-cover object-[70%_center] dark:hidden"
+        />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/home/hall-night-poster.webp"
+          srcSet="/home/hall-night-poster-800.webp 800w, /home/hall-night-poster.webp 1600w"
+          sizes="100vw"
+          alt=""
+          loading="lazy"
+          className="absolute inset-0 hidden h-full w-full object-cover object-[70%_center] dark:block"
         />
         <video
           ref={videoRef}

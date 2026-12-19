@@ -103,7 +103,6 @@ const STOPS: Stop[] = [
 ];
 const NAV = ["skills", "services", "experience", "work", "contact"];
 
-const INK = 0x0b0a09;
 const GOLD = 0xc9a86a;
 const IVORY = 0xf3ede2;
 const SERIF = '"Cormorant Garamond", Georgia, serif';
@@ -236,7 +235,7 @@ const day = (o: Partial<Look>): Look => ({
 const LOOKS: Record<string, Look> = {
   night: NIGHT,
   // Pergamon: ivory marble, emerald leading, terracotta and bronze in support
-  a: day({
+  day: day({
     air: [
       0xeadfcd, 0xe3e3d3, 0xecd9c9, 0xdfe2d4, 0xeadcc4, 0xeed6c8, 0xe0e4d6,
       0xecdccb, 0xeadfcd,
@@ -255,50 +254,6 @@ const LOOKS: Record<string, Look> = {
     stone: 0x163a31,
     sky: 0xfff3dd,
     ground: 0x8f7556,
-  }),
-  // Carthage: warm sandstone, terracotta leading, emerald in support
-  b: day({
-    air: [
-      0xeed8c2, 0xe8d9c6, 0xf0d2bf, 0xe6d8c5, 0xefd6b9, 0xf1cdbb, 0xe5dac8,
-      0xefd3c0, 0xeed8c2,
-    ],
-    glow: [
-      0xf4b783, 0xf0bd88, 0xf6ab7e, 0xedbf8a, 0xf6bb7e, 0xf3a682, 0xebc08c,
-      0xf3b284, 0xf4b783,
-    ],
-    accent: [
-      0xa3462a, 0x1d5c4c, 0xc0603a, 0x8a6230, 0xb5562f, 0x1d5c4c, 0xa3462a,
-      0x8a6230, 0xa3462a,
-    ],
-    floor: 0xd2bba4,
-    sand: 0xbf9170,
-    bronze: 0x8a6230,
-    stone: 0x3a2018,
-    sky: 0xffe9d4,
-    ground: 0x9a6a4a,
-    sun: 0xffc58a,
-  }),
-  // Byzantium: cool white marble, bronze leading, emerald and terracotta as jewels
-  c: day({
-    air: [
-      0xe8e3da, 0xe2e4dc, 0xeae0d8, 0xe1e3da, 0xe9e2d4, 0xebdfd6, 0xe0e4dc,
-      0xe9e0d7, 0xe8e3da,
-    ],
-    glow: [
-      0xeccb9c, 0xe3cfa2, 0xedc19b, 0xe2d0a4, 0xefcd98, 0xebbf9c, 0xe0cfa6,
-      0xecc59d, 0xeccb9c,
-    ],
-    accent: [
-      0x7a5626, 0x1f6b57, 0xb0532f, 0x7a5626, 0x1f6b57, 0xb0532f, 0x7a5626,
-      0x1f6b57, 0x7a5626,
-    ],
-    floor: 0xdcd5ca,
-    sand: 0xcdc4b3,
-    bronze: 0x7a5626,
-    stone: 0x1e1d1b,
-    sky: 0xfffaf0,
-    ground: 0x8a8070,
-    sun: 0xffd6a2,
   }),
 };
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
@@ -401,7 +356,7 @@ export default function World() {
         LOOKS[params.get("palette") ?? ""] ??
         (document.documentElement.classList.contains("dark")
           ? LOOKS.night
-          : LOOKS.a);
+          : LOOKS.day);
       if (tone.day) {
         const w = new THREE.Color(0xffffff);
         tone = {
@@ -664,7 +619,7 @@ export default function World() {
         if (id === "arrival") faces.push(new Promise<void>((r) => (done = r)));
         const tex = keep(
           loader.load(
-            `/world/hassan-${pose}-v3.webp`,
+            `/world/hassan-${pose}-v4.webp`,
             () => done(),
             undefined,
             () => done(),
@@ -1648,6 +1603,10 @@ export default function World() {
           new THREE.MeshBasicMaterial({
             map: paint(
               (c, w, h) => {
+                // drawn at half size and scaled: the sky is far away and soft, and the smaller texture loads faster
+                c.scale(w / 4096, h / 1024);
+                w = 4096;
+                h = 1024;
                 const g = c.createLinearGradient(0, 0, 0, h);
                 if (tone.day) {
                   // golden hour: a deeper warm sky overhead, brightest at the horizon
@@ -1734,8 +1693,8 @@ export default function World() {
                 }
                 c.globalCompositeOperation = "source-over";
               },
-              4096,
-              1024,
+              2048,
+              512,
             ),
             color: tone.glow[0],
             side: THREE.BackSide,
@@ -2240,7 +2199,10 @@ export default function World() {
           ))}
         </nav>
         <div className="flex items-center gap-2">
-          <Link href="/" className="btn btn-quiet !py-2.5">
+          <Link
+            href="/"
+            className="btn btn-quiet hidden !py-2.5 sm:inline-flex"
+          >
             Full site
           </Link>
           <SoundToggle />
@@ -2478,17 +2440,23 @@ export default function World() {
       {/* opens from black once the scene is drawn */}
       <div
         ref={veilRef}
-        className="pointer-events-none fixed inset-0 z-40 overflow-hidden bg-[#0c0a07] transition-opacity duration-[1100ms] ease-out"
+        className="pointer-events-none fixed inset-0 z-40 overflow-hidden bg-bg transition-opacity duration-[1100ms] ease-out"
         aria-hidden
       >
         {/* the hall, out of focus, while the real one is built: it sharpens into the scene */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/home/hall-poster-800.webp"
+          src="/home/hall-day-poster-800.webp"
           alt=""
-          className="absolute inset-0 h-full w-full scale-110 object-cover object-[70%_center] opacity-60 blur-2xl"
+          className="absolute inset-0 h-full w-full scale-110 object-cover object-[70%_center] opacity-70 blur-2xl dark:hidden"
         />
-        <p className="lux-serif absolute inset-x-0 bottom-[16vh] text-center text-xl text-[#e3c58a] opacity-80">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src="/home/hall-night-poster-800.webp"
+          alt=""
+          className="absolute inset-0 hidden h-full w-full scale-110 object-cover object-[70%_center] opacity-60 blur-2xl dark:block"
+        />
+        <p className="lux-serif absolute inset-x-0 bottom-[16vh] text-center text-xl text-accent">
           Lighting the hall
         </p>
       </div>

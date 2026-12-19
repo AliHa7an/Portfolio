@@ -35,12 +35,6 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     };
   }, [walk]);
 
-  // ?palette=a|b|c previews one of the three palettes on any page
-  useEffect(() => {
-    const p = new URLSearchParams(window.location.search).get("palette");
-    if (p) document.documentElement.dataset.palette = p;
-  }, [path]);
-
   return (
     <ThemeProvider
       attribute="class"

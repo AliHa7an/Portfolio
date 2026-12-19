@@ -9,7 +9,7 @@
 /*
   Ancient empires, modern craft: ivory and marble surfaces, one jewel colour leading
   (emerald, terracotta or bronze), the other two in support. All text pairs meet WCAG AA.
-  Palette A, Pergamon: emerald leads.
+  Pergamon: ivory marble, emerald leads, terracotta and bronze support.
 */
 :root {
   --bg: #f7f3ec;
@@ -42,80 +42,30 @@
   --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
-/* Palette B, Carthage: warm sandstone, terracotta leads, emerald supports. */
-[data-palette="b"] {
-  --bg: #f6efe6;
-  --bg-soft: #eee2d2;
-  --surface: #fffbf6;
-  --raised: #fffbf6;
-  --fg: #2a1a13;
-  --fg-soft: #574338;
-  --muted: #715c50;
-  --line: rgba(42, 26, 19, 0.12);
-  --line-strong: rgba(42, 26, 19, 0.24);
-  --accent: #a3462a;
-  --on-accent: #fff8f1;
-  --accent-2: #1d5c4c;
-  --bronze: #7f5927;
-  --sun: #f2e0d2;
-  --on-sun: #2a1a13;
-  --hero-veil: 246, 239, 230;
-  --hero-ink: #2a1a13;
-  --hero-soft: #4f3c31;
-  --hero-kicker: #a3462a;
-  --hero-figure: #1d5c4c;
-  --hero-line: rgba(163, 70, 42, 0.3);
-}
-
-/* Palette C, Byzantium: cool white marble, bronze leads, emerald and terracotta as jewels. */
-[data-palette="c"] {
-  --bg: #f4f2ee;
-  --bg-soft: #e9e5de;
-  --surface: #ffffff;
-  --raised: #ffffff;
-  --fg: #1c1b19;
-  --fg-soft: #48443e;
-  --muted: #645f57;
-  --line: rgba(28, 27, 25, 0.12);
-  --line-strong: rgba(28, 27, 25, 0.24);
-  --accent: #7a5626;
-  --on-accent: #fffdf8;
-  --accent-2: #1f6b57;
-  --bronze: #7a5626;
-  --sun: #e5ede8;
-  --on-sun: #1c1b19;
-  --hero-veil: 244, 242, 238;
-  --hero-ink: #1c1b19;
-  --hero-soft: #3f3b36;
-  --hero-kicker: #1f6b57;
-  --hero-figure: #7a5626;
-  --hero-line: rgba(122, 86, 38, 0.32);
-}
-
-/* Night: warm and deep, never flat black. Finalised once a palette is chosen. */
+/* Night in Pergamon: deep emerald stone lit by bronze, warm and never flat black. */
 .dark {
-  --bg: #0b0a09;
-  --bg-soft: #12100d;
-  --surface: #161310;
-  --raised: #1d1915;
-  --fg: #f3ede2;
-  --fg-soft: #c2b8a6;
-  --muted: #8f8573;
-  --line: rgba(201, 168, 106, 0.16);
-  --line-strong: rgba(201, 168, 106, 0.36);
-  --accent: #c9a86a;
+  --bg: #101915;
+  --bg-soft: #15201b;
+  --surface: #192620;
+  --raised: #1d2c25;
+  --fg: #f2ebdd;
+  --fg-soft: #cfc5b3;
+  --muted: #a89f8c;
+  --line: rgba(217, 180, 116, 0.16);
+  --line-strong: rgba(217, 180, 116, 0.34);
+  --accent: #d9b474;
   --on-accent: #14110d;
-  --accent-2: #d7805a;
-  --bronze: #c9a86a;
-  --sun: #1d1915;
-  --on-sun: #f3ede2;
-  --hero-veil: 12, 10, 7;
-  --hero-ink: #f3ede2;
-  --hero-soft: #d4c9b4;
-  --hero-kicker: #c9b893;
+  --accent-2: #e08a63;
+  --bronze: #d9b474;
+  --sun: #1f3129;
+  --on-sun: #f2ebdd;
+  --hero-veil: 16, 25, 21;
+  --hero-ink: #f2ebdd;
+  --hero-soft: #d6ccba;
+  --hero-kicker: #9fd1bd;
   --hero-figure: #e3c58a;
-  --hero-line: rgba(201, 168, 106, 0.28);
-  --walk-vignette: rgba(5, 4, 3, 0.72);
+  --hero-line: rgba(217, 180, 116, 0.3);
+  --walk-vignette: rgba(6, 10, 8, 0.66);
 }
 
 @theme inline {
