@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
-import ThemeToggle from "./ThemeToggle";
 import { SoundToggle } from "./SoundProvider";
 
 const links = [
@@ -86,7 +85,6 @@ export default function Navbar() {
 
         <div className="flex items-center gap-2">
           <SoundToggle />
-          <ThemeToggle />
           <a
             href="/Ali_Hassan_Resume.pdf"
             download
