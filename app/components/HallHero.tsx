@@ -29,6 +29,16 @@ export default function HallHero() {
   useEffect(() => {
     const v = videoRef.current;
     if (!v) return;
+    // previewing a palette: show that palette's still of the hall, no film
+    const preview = new URLSearchParams(window.location.search).get("palette");
+    if (preview) {
+      const img = v.parentElement?.querySelector("img");
+      if (img) {
+        img.removeAttribute("srcset");
+        img.src = `/home/preview-${preview}.webp`;
+      }
+      return;
+    }
     const nav = navigator as Navigator & {
       connection?: { saveData?: boolean };
     };
@@ -90,7 +100,7 @@ export default function HallHero() {
     <section
       id="top"
       ref={rootRef}
-      className="hall-hero relative isolate flex min-h-[640px] h-[100svh] flex-col overflow-hidden bg-[#0c0a07] text-[#f3ede2]"
+      className="hall-hero relative isolate flex min-h-[640px] h-[100svh] flex-col overflow-hidden bg-bg text-[var(--hero-ink)]"
     >
       <div
         ref={plateRef}
@@ -126,7 +136,7 @@ export default function HallHero() {
       >
         <div className="max-w-[40rem]">
           <p
-            className="hall-in text-[0.95rem] text-[#c9b893]"
+            className="hall-in text-[0.95rem] text-[var(--hero-kicker)] font-medium"
             style={{ animationDelay: "0.1s" }}
           >
             Ali Hassan, senior full stack and AI engineer
@@ -138,7 +148,7 @@ export default function HallHero() {
             I build the product, the backend it runs on, and the AI inside it.
           </h1>
           <p
-            className="hall-in mt-6 max-w-[34rem] text-[1.06rem] leading-relaxed text-[#d4c9b4]"
+            className="hall-in mt-6 max-w-[34rem] text-[1.06rem] leading-relaxed text-[var(--hero-soft)]"
             style={{ animationDelay: "0.3s" }}
           >
             Seven years taking web, mobile and AI products from the first
@@ -168,12 +178,11 @@ export default function HallHero() {
         style={{ animationDelay: "0.6s" }}
       >
         {RECORD.map(([figure, line]) => (
-          <div
-            key={figure}
-            className="border-l border-[rgba(201,168,106,0.28)] pl-5"
-          >
-            <dt className="display text-[1.7rem] text-[#e3c58a]">{figure}</dt>
-            <dd className="mt-1 text-sm text-[#bfb39c]">{line}</dd>
+          <div key={figure} className="border-l border-[var(--hero-line)] pl-5">
+            <dt className="display text-[1.7rem] text-[var(--hero-figure)]">
+              {figure}
+            </dt>
+            <dd className="mt-1 text-sm text-[var(--hero-soft)]">{line}</dd>
           </div>
         ))}
       </dl>

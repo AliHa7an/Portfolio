@@ -175,6 +175,132 @@ const GLOW = [
 ];
 /** Length of the recorded hero loop: one full rise and rest of his wave. */
 const FILM_LOOP = (Math.PI * 2) / 0.8;
+/** How the hall is lit and coloured: torch-lit night, or golden-hour daylight in one of the palettes. */
+type Look = {
+  day: boolean;
+  air: number[];
+  glow: number[];
+  accent: number[];
+  fog: number;
+  exposure: number;
+  floor: number;
+  veinBase: string;
+  veinWarm: string;
+  veinCool: string;
+  sand: number;
+  bronze: number;
+  stone: number;
+  sun: number;
+  sunPower: number;
+  sky: number;
+  ground: number;
+  skyPower: number;
+  env: number;
+};
+const NIGHT: Look = {
+  day: false,
+  air: AIR,
+  glow: GLOW,
+  accent: AIR.map(() => GOLD),
+  fog: 0.05,
+  exposure: 1.05,
+  floor: 0x1d1915,
+  veinBase: "#4c4c4c",
+  veinWarm: "255,214,140",
+  veinCool: "255,255,255",
+  sand: 0x4a3a2a,
+  bronze: 0x8a5a2b,
+  stone: 0x15120f,
+  sun: 0xffe7c4,
+  sunPower: 1.5,
+  sky: 0xfff1dc,
+  ground: 0xfff1dc,
+  skyPower: 0.35,
+  env: 0.55,
+};
+/** Golden hour in the hall: low warm sun, pale stone, a different accent at every stop. */
+const day = (o: Partial<Look>): Look => ({
+  ...NIGHT,
+  day: true,
+  fog: 0.013,
+  exposure: 0.9,
+  veinBase: "#e9e6e1",
+  veinWarm: "176,128,64",
+  veinCool: "120,110,100",
+  sun: 0xffcf96,
+  sunPower: 2.4,
+  skyPower: 0.8,
+  env: 0.75,
+  ...o,
+});
+const LOOKS: Record<string, Look> = {
+  night: NIGHT,
+  // Pergamon: ivory marble, emerald leading, terracotta and bronze in support
+  a: day({
+    air: [
+      0xeadfcd, 0xe3e3d3, 0xecd9c9, 0xdfe2d4, 0xeadcc4, 0xeed6c8, 0xe0e4d6,
+      0xecdccb, 0xeadfcd,
+    ],
+    glow: [
+      0xf2c58c, 0xe9c98f, 0xf0b98a, 0xe8cc96, 0xf4c88a, 0xeeb58c, 0xe6ca94,
+      0xf0bf8e, 0xf2c58c,
+    ],
+    accent: [
+      0x8e6630, 0x0e5e4b, 0xb4532f, 0x2e7d64, 0x9a6a2c, 0xa2452b, 0x14644f,
+      0xb4532f, 0x8e6630,
+    ],
+    floor: 0xcdc2b0,
+    sand: 0xc2a983,
+    bronze: 0x8e6630,
+    stone: 0x163a31,
+    sky: 0xfff3dd,
+    ground: 0x8f7556,
+  }),
+  // Carthage: warm sandstone, terracotta leading, emerald in support
+  b: day({
+    air: [
+      0xeed8c2, 0xe8d9c6, 0xf0d2bf, 0xe6d8c5, 0xefd6b9, 0xf1cdbb, 0xe5dac8,
+      0xefd3c0, 0xeed8c2,
+    ],
+    glow: [
+      0xf4b783, 0xf0bd88, 0xf6ab7e, 0xedbf8a, 0xf6bb7e, 0xf3a682, 0xebc08c,
+      0xf3b284, 0xf4b783,
+    ],
+    accent: [
+      0xa3462a, 0x1d5c4c, 0xc0603a, 0x8a6230, 0xb5562f, 0x1d5c4c, 0xa3462a,
+      0x8a6230, 0xa3462a,
+    ],
+    floor: 0xd2bba4,
+    sand: 0xbf9170,
+    bronze: 0x8a6230,
+    stone: 0x3a2018,
+    sky: 0xffe9d4,
+    ground: 0x9a6a4a,
+    sun: 0xffc58a,
+  }),
+  // Byzantium: cool white marble, bronze leading, emerald and terracotta as jewels
+  c: day({
+    air: [
+      0xe8e3da, 0xe2e4dc, 0xeae0d8, 0xe1e3da, 0xe9e2d4, 0xebdfd6, 0xe0e4dc,
+      0xe9e0d7, 0xe8e3da,
+    ],
+    glow: [
+      0xeccb9c, 0xe3cfa2, 0xedc19b, 0xe2d0a4, 0xefcd98, 0xebbf9c, 0xe0cfa6,
+      0xecc59d, 0xeccb9c,
+    ],
+    accent: [
+      0x7a5626, 0x1f6b57, 0xb0532f, 0x7a5626, 0x1f6b57, 0xb0532f, 0x7a5626,
+      0x1f6b57, 0x7a5626,
+    ],
+    floor: 0xdcd5ca,
+    sand: 0xcdc4b3,
+    bronze: 0x7a5626,
+    stone: 0x1e1d1b,
+    sky: 0xfffaf0,
+    ground: 0x8a8070,
+    sun: 0xffd6a2,
+  }),
+};
 const ROMAN = ["I", "II", "III", "IV", "V", "VI", "VII", "VIII", "IX"];
 /** What the engraved tablets along the walk record. Every one is a fact about his work. */
 const RECORD: [string, string][] = [
@@ -270,16 +396,29 @@ export default function World() {
       // full sharpness costs too much on large retina screens; start at 1.5 and step down if frames run long
       let ratio = Math.min(window.devicePixelRatio || 1, 1.5);
       renderer.setPixelRatio(ratio);
-      renderer.setClearColor(INK);
+      const params = new URLSearchParams(window.location.search);
+      let tone =
+        LOOKS[params.get("palette") ?? ""] ??
+        (document.documentElement.classList.contains("dark")
+          ? LOOKS.night
+          : LOOKS.a);
+      if (tone.day) {
+        const w = new THREE.Color(0xffffff);
+        tone = {
+          ...tone,
+          glow: tone.glow.map((g) => new THREE.Color(g).lerp(w, 0.55).getHex()),
+        };
+      }
+      renderer.setClearColor(tone.air[0]);
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
       renderer.toneMappingExposure = new URLSearchParams(
         window.location.search,
       ).has("film")
-        ? 0.92
-        : 1.05;
+        ? tone.exposure * 0.9
+        : tone.exposure;
 
       const scene = new THREE.Scene();
-      scene.fog = new THREE.FogExp2(INK, 0.05);
+      scene.fog = new THREE.FogExp2(tone.air[0], tone.fog);
       const camera = new THREE.PerspectiveCamera(small ? 76 : 44, 1, 0.1, 140);
 
       const disposables: { dispose: () => void }[] = [];
@@ -293,10 +432,16 @@ export default function World() {
       const env = keep(pmrem.fromScene(new RoomEnvironment(), 0.04).texture);
       pmrem.dispose();
       scene.environment = env;
-      scene.environmentIntensity = 0.55;
-      scene.add(new THREE.AmbientLight(0xfff1dc, 0.35));
-      const key = new THREE.DirectionalLight(0xffe7c4, 1.5);
-      key.position.set(5, 9, 6);
+      scene.environmentIntensity = tone.env;
+      scene.add(
+        tone.day
+          ? new THREE.HemisphereLight(tone.sky, tone.ground, tone.skyPower)
+          : new THREE.AmbientLight(tone.sky, tone.skyPower),
+      );
+      const key = new THREE.DirectionalLight(tone.sun, tone.sunPower);
+      // by day the sun is low and raking, so stone shows its relief
+      if (tone.day) key.position.set(-9, 6, 8);
+      else key.position.set(5, 9, 6);
       scene.add(key);
 
       // ---- materials
@@ -319,7 +464,7 @@ export default function World() {
       );
       const stone = keep(
         new THREE.MeshStandardMaterial({
-          color: 0x15120f,
+          color: tone.stone,
           metalness: 0.7,
           roughness: 0.3,
         }),
@@ -1049,7 +1194,7 @@ export default function World() {
       // ---- the hall itself: veined floor, colonnade, inscribed gates, braziers, tablets of record, a far skyline
       const veins = paint(
         (c, w, h) => {
-          c.fillStyle = "#4c4c4c";
+          c.fillStyle = tone.veinBase;
           c.fillRect(0, 0, w, h);
           for (let n = 0; n < 26; n++) {
             let x = Math.random() * w;
@@ -1058,8 +1203,8 @@ export default function World() {
             const warm = Math.random() < 0.45;
             c.lineWidth = 0.6 + Math.random() * 1.6;
             c.strokeStyle = warm
-              ? `rgba(255,214,140,${0.25 + Math.random() * 0.4})`
-              : `rgba(255,255,255,${0.12 + Math.random() * 0.25})`;
+              ? `rgba(${tone.veinWarm},${0.25 + Math.random() * 0.4})`
+              : `rgba(${tone.veinCool},${0.12 + Math.random() * 0.25})`;
             for (const ox of [-w, 0, w])
               for (const oy of [-h, 0, h]) {
                 let xx = x;
@@ -1087,7 +1232,12 @@ export default function World() {
       veins.repeat.set(30, 30);
       const floorMat = floor.material as THREE_NS.MeshStandardMaterial;
       floorMat.map = veins;
-      floorMat.color.set(0x1d1915);
+      floorMat.color.set(tone.floor);
+      if (tone.day) {
+        // polished marble by day: still reflective, far less mirror than onyx
+        floorMat.metalness = 0.18;
+        floorMat.roughness = 0.28;
+      }
 
       const camRoute = new THREE.CatmullRomCurve3(
         STOPS.map((s) => new THREE.Vector3(...s.pos)),
@@ -1120,7 +1270,7 @@ export default function World() {
       // a colonnade of fluted sandstone columns on square bases
       const sand = keep(
         new THREE.MeshStandardMaterial({
-          color: 0x4a3a2a,
+          color: tone.sand,
           metalness: 0.05,
           roughness: 0.78,
           flatShading: true,
@@ -1128,7 +1278,7 @@ export default function World() {
       );
       const bronze = keep(
         new THREE.MeshStandardMaterial({
-          color: 0x8a5a2b,
+          color: tone.bronze,
           metalness: 1,
           roughness: 0.38,
         }),
@@ -1246,7 +1396,7 @@ export default function World() {
       // a Greek-key band inlaid in the floor round each stop
       const keyTex = paint(
         (c, w) => {
-          c.strokeStyle = "rgba(201,168,106,0.9)";
+          c.strokeStyle = "rgba(255,255,255,0.95)";
           c.lineWidth = 2.2;
           c.lineJoin = "miter";
           const units = 84;
@@ -1350,7 +1500,11 @@ export default function World() {
       }[] = [];
       centres.forEach((c, n) => {
         if (!small) {
-          const band = new THREE.Mesh(keyGeo, keyMat);
+          // each area's band is inlaid in its own colour
+          const mat = keep(keyMat.clone());
+          mat.color.set(tone.accent[n % tone.accent.length]);
+          if (tone.day) mat.opacity = 0.85;
+          const band = new THREE.Mesh(keyGeo, mat);
           band.rotation.x = -Math.PI / 2;
           band.position.set(c[0], 0.009, c[2]);
           scene.add(band);
@@ -1495,26 +1649,41 @@ export default function World() {
             map: paint(
               (c, w, h) => {
                 const g = c.createLinearGradient(0, 0, 0, h);
-                g.addColorStop(0, "rgba(255,255,255,0)");
-                g.addColorStop(0.36, "rgba(255,255,255,0.01)");
-                g.addColorStop(0.455, "rgba(255,255,255,0.1)");
-                g.addColorStop(0.5, "rgba(255,255,255,0.42)");
-                g.addColorStop(0.512, "rgba(255,255,255,0)");
-                c.fillStyle = g;
-                c.fillRect(0, 0, w, h);
-                for (let k = 0; k < 520; k++) {
-                  c.fillStyle = `rgba(255,255,255,${0.15 + Math.random() * 0.6})`;
-                  const r = Math.random() < 0.08 ? 1.6 : 0.8;
-                  c.fillRect(
-                    Math.random() * w,
-                    Math.random() ** 1.6 * h * 0.45,
-                    r,
-                    r,
-                  );
+                if (tone.day) {
+                  // golden hour: a deeper warm sky overhead, brightest at the horizon
+                  g.addColorStop(0, "rgb(214,206,198)");
+                  g.addColorStop(0.3, "rgb(232,224,214)");
+                  g.addColorStop(0.47, "rgb(250,242,230)");
+                  g.addColorStop(0.5, "rgb(255,250,240)");
+                  g.addColorStop(0.512, "rgba(255,255,255,0)");
+                  c.fillStyle = g;
+                  c.fillRect(0, 0, w, h);
+                }
+                if (!tone.day) {
+                  g.addColorStop(0, "rgba(255,255,255,0)");
+                  g.addColorStop(0.36, "rgba(255,255,255,0.01)");
+                  g.addColorStop(0.455, "rgba(255,255,255,0.1)");
+                  g.addColorStop(0.5, "rgba(255,255,255,0.42)");
+                  g.addColorStop(0.512, "rgba(255,255,255,0)");
+                  c.fillStyle = g;
+                  c.fillRect(0, 0, w, h);
+                  for (let k = 0; k < 520; k++) {
+                    c.fillStyle = `rgba(255,255,255,${0.15 + Math.random() * 0.6})`;
+                    const r = Math.random() < 0.08 ? 1.6 : 0.8;
+                    c.fillRect(
+                      Math.random() * w,
+                      Math.random() ** 1.6 * h * 0.45,
+                      r,
+                      r,
+                    );
+                  }
                 }
                 // cut the monuments out of the glow
-                c.globalCompositeOperation = "destination-out";
-                c.fillStyle = "#000";
+                // by night they are cut out of the glow; by day they stand in the haze, a shade darker than the sky
+                c.globalCompositeOperation = tone.day
+                  ? "source-over"
+                  : "destination-out";
+                c.fillStyle = tone.day ? "rgba(150,128,112,0.42)" : "#000";
                 const y0 = h * 0.5 + 2;
                 let x = 0;
                 let kind = 0;
@@ -1568,7 +1737,7 @@ export default function World() {
               4096,
               1024,
             ),
-            color: GLOW[0],
+            color: tone.glow[0],
             side: THREE.BackSide,
             transparent: true,
             depthWrite: false,
@@ -1579,7 +1748,7 @@ export default function World() {
       );
       horizon.renderOrder = -1;
       scene.add(horizon);
-      const air = new THREE.Color(AIR[0]);
+      const air = new THREE.Color(tone.air[0]);
       const airTo = new THREE.Color();
       const glowTo = new THREE.Color();
 
@@ -1923,15 +2092,16 @@ export default function World() {
               Math.sin(t * 11 + f.s) * 0.5 + Math.sin(t * 17.3 + f.s * 2) * 0.5;
             f.o.scale.set(1 + k * 0.08, 1 + k * 0.16, 1 + k * 0.08);
             f.o.rotation.y = t * 0.8 + f.s;
-            if (f === nearFire) torch.intensity = 20 + k * 4;
+            if (f === nearFire)
+              torch.intensity = (20 + k * 4) * (tone.day ? 0.3 : 1);
           }
-        air.copy(airTo.set(AIR[i])).lerp(airTo.set(AIR[i + 1]), u);
+        air.copy(airTo.set(tone.air[i])).lerp(airTo.set(tone.air[i + 1]), u);
         (scene.fog as THREE_NS.FogExp2).color.copy(air);
         renderer.setClearColor(air);
         horizon.position.copy(camera.position).setY(0);
         (horizon.material as THREE_NS.MeshBasicMaterial).color
-          .set(GLOW[i])
-          .lerp(glowTo.set(GLOW[i + 1]), u);
+          .set(tone.glow[i])
+          .lerp(glowTo.set(tone.glow[i + 1]), u);
 
         // words: each stop's text shows while the camera is near it
         for (const s of STOPS) {
@@ -2019,17 +2189,17 @@ export default function World() {
   }, []);
 
   const panel =
-    "pointer-events-none fixed inset-x-0 bottom-24 z-10 px-5 opacity-0 [text-shadow:0_2px_22px_rgba(11,10,9,0.95)] sm:inset-x-auto sm:bottom-16 sm:left-[6vw] sm:max-w-xl sm:px-0";
+    "pointer-events-none fixed inset-x-0 bottom-24 z-10 px-5 opacity-0 [text-shadow:0_1px_18px_rgba(var(--hero-veil),0.95),0_0_2px_rgba(var(--hero-veil),0.8)] sm:inset-x-auto sm:bottom-16 sm:left-[6vw] sm:max-w-xl sm:px-0";
   const lede = "mt-5 text-lg leading-relaxed text-fg-soft";
   const kicker = "mb-3 text-base text-accent";
   const h2 = "lux-serif text-[2.6rem] sm:text-7xl";
   const rail =
     "-mx-5 mt-5 flex snap-x snap-mandatory gap-3 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [text-shadow:none] sm:hidden";
   const card =
-    "w-[74vw] shrink-0 snap-center rounded-md border border-line-strong bg-[#15120f]/90 p-4 text-left backdrop-blur-sm";
+    "w-[74vw] shrink-0 snap-center rounded-md border border-line-strong bg-surface/90 p-4 text-left backdrop-blur-sm";
 
   return (
-    <div ref={rootRef} className="dark relative bg-bg text-fg">
+    <div ref={rootRef} className="relative bg-bg text-fg">
       <canvas
         ref={canvasRef}
         className="fixed inset-0 h-full w-full"
@@ -2040,7 +2210,7 @@ export default function World() {
         className="pointer-events-none fixed inset-0"
         style={{
           background:
-            "radial-gradient(120% 90% at 50% 45%, transparent 55%, rgba(5,4,3,0.72) 100%)",
+            "radial-gradient(120% 90% at 50% 45%, transparent 55%, var(--walk-vignette) 100%)",
         }}
         aria-hidden
       />

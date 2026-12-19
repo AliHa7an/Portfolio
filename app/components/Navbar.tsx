@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { Menu, X } from "lucide-react";
+import ThemeToggle from "./ThemeToggle";
 import { SoundToggle } from "./SoundProvider";
 
 const links = [
@@ -46,7 +47,7 @@ export default function Navbar() {
       className={`fixed inset-x-0 top-0 z-50 transition-colors ${
         scrolled || open
           ? "bg-bg/88 backdrop-blur-md border-b border-line"
-          : "border-b border-transparent text-[#f3ede2]"
+          : "border-b border-transparent text-[var(--hero-ink)]"
       }`}
     >
       <nav
@@ -85,6 +86,7 @@ export default function Navbar() {
 
         <div className="flex items-center gap-2">
           <SoundToggle />
+          <ThemeToggle />
           <a
             href="/Ali_Hassan_Resume.pdf"
             download

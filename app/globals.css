@@ -7,22 +7,34 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  Palette comes from his portrait: midnight suit, navy tie, white shirt.
-  The one tinted surface ("sun") is ice blue by day and indigo by night.
+  Ancient empires, modern craft: ivory and marble surfaces, one jewel colour leading
+  (emerald, terracotta or bronze), the other two in support. All text pairs meet WCAG AA.
+  Palette A, Pergamon: emerald leads.
 */
 :root {
-  --bg: #f6f1e7;
-  --bg-soft: #ece5d6;
-  --surface: #fffdf8;
-  --fg: #1a1612;
-  --fg-soft: #4a4238;
-  --muted: #7a6f60;
-  --line: rgba(26, 22, 18, 0.12);
-  --line-strong: rgba(26, 22, 18, 0.26);
-  --raised: #fffdf8;
-  --accent: #8a6a2f;
-  --sun: #ece3d0;
-  --on-sun: #1a1612;
+  --bg: #f7f3ec;
+  --bg-soft: #eee7dc;
+  --surface: #fffdf9;
+  --raised: #fffdf9;
+  --fg: #17211d;
+  --fg-soft: #3d4943;
+  --muted: #5d6862;
+  --line: rgba(23, 33, 29, 0.12);
+  --line-strong: rgba(23, 33, 29, 0.24);
+  --accent: #0e5e4b;
+  --on-accent: #fbf8f2;
+  --accent-2: #a84b29;
+  --bronze: #835d2b;
+  --sun: #e2ece5;
+  --on-sun: #17211d;
+  /* the film of the hall on the home page */
+  --hero-veil: 247, 243, 236;
+  --hero-ink: #17211d;
+  --hero-soft: #33403a;
+  --hero-kicker: #0e5e4b;
+  --hero-figure: #835d2b;
+  --hero-line: rgba(14, 94, 75, 0.3);
+  --walk-vignette: rgba(70, 48, 28, 0.32);
 
   --font-serif: "Cormorant Garamond", "Iowan Old Style", Georgia, serif;
   --font-display: var(--font-serif);
@@ -30,10 +42,57 @@
   --font-code: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
 }
 
-/*
-  Night: onyx walls, smoked surfaces, ivory type, and champagne metal as the
-  only accent. No blues.
-*/
+/* Palette B, Carthage: warm sandstone, terracotta leads, emerald supports. */
+[data-palette="b"] {
+  --bg: #f6efe6;
+  --bg-soft: #eee2d2;
+  --surface: #fffbf6;
+  --raised: #fffbf6;
+  --fg: #2a1a13;
+  --fg-soft: #574338;
+  --muted: #715c50;
+  --line: rgba(42, 26, 19, 0.12);
+  --line-strong: rgba(42, 26, 19, 0.24);
+  --accent: #a3462a;
+  --on-accent: #fff8f1;
+  --accent-2: #1d5c4c;
+  --bronze: #7f5927;
+  --sun: #f2e0d2;
+  --on-sun: #2a1a13;
+  --hero-veil: 246, 239, 230;
+  --hero-ink: #2a1a13;
+  --hero-soft: #4f3c31;
+  --hero-kicker: #a3462a;
+  --hero-figure: #1d5c4c;
+  --hero-line: rgba(163, 70, 42, 0.3);
+}
+
+/* Palette C, Byzantium: cool white marble, bronze leads, emerald and terracotta as jewels. */
+[data-palette="c"] {
+  --bg: #f4f2ee;
+  --bg-soft: #e9e5de;
+  --surface: #ffffff;
+  --raised: #ffffff;
+  --fg: #1c1b19;
+  --fg-soft: #48443e;
+  --muted: #645f57;
+  --line: rgba(28, 27, 25, 0.12);
+  --line-strong: rgba(28, 27, 25, 0.24);
+  --accent: #7a5626;
+  --on-accent: #fffdf8;
+  --accent-2: #1f6b57;
+  --bronze: #7a5626;
+  --sun: #e5ede8;
+  --on-sun: #1c1b19;
+  --hero-veil: 244, 242, 238;
+  --hero-ink: #1c1b19;
+  --hero-soft: #3f3b36;
+  --hero-kicker: #1f6b57;
+  --hero-figure: #7a5626;
+  --hero-line: rgba(122, 86, 38, 0.32);
+}
+
+/* Night: warm and deep, never flat black. Finalised once a palette is chosen. */
 .dark {
   --bg: #0b0a09;
   --bg-soft: #12100d;
@@ -45,8 +104,18 @@
   --line: rgba(201, 168, 106, 0.16);
   --line-strong: rgba(201, 168, 106, 0.36);
   --accent: #c9a86a;
+  --on-accent: #14110d;
+  --accent-2: #d7805a;
+  --bronze: #c9a86a;
   --sun: #1d1915;
   --on-sun: #f3ede2;
+  --hero-veil: 12, 10, 7;
+  --hero-ink: #f3ede2;
+  --hero-soft: #d4c9b4;
+  --hero-kicker: #c9b893;
+  --hero-figure: #e3c58a;
+  --hero-line: rgba(201, 168, 106, 0.28);
+  --walk-vignette: rgba(5, 4, 3, 0.72);
 }
 
 @theme inline {
@@ -60,6 +129,9 @@
   --color-line: var(--line);
   --color-line-strong: var(--line-strong);
   --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-accent-2: var(--accent-2);
+  --color-bronze: var(--bronze);
   --color-sun: var(--sun);
   --color-on-sun: var(--on-sun);
   --font-sans: var(--font-text);
@@ -84,7 +156,9 @@ html {
 }
 
 body {
-  transition: background-color 0.25s ease, color 0.25s ease;
+  transition:
+    background-color 0.25s ease,
+    color 0.25s ease;
   overflow-x: hidden;
   font-size: 1.0625rem;
   line-height: 1.6;
@@ -102,103 +176,111 @@ body {
 }
 
 @layer components {
-/* Display type: a high-contrast serif, set large and close. */
-.display {
-  font-family: var(--font-display);
-  font-weight: 600;
-  letter-spacing: -0.012em;
-  line-height: 1;
-  text-wrap: balance;
-}
-
-.section {
-  position: relative;
-  z-index: 2;
-  padding: 5rem 1.25rem;
-}
-
-@media (min-width: 768px) {
-  .section {
-    padding: 8rem 2rem;
+  /* Display type: a high-contrast serif, set large and close. */
+  .display {
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: -0.012em;
+    line-height: 1;
+    text-wrap: balance;
   }
-}
 
-.container-x {
-  max-width: 1200px;
-  margin: 0 auto;
-}
+  .section {
+    position: relative;
+    z-index: 2;
+    padding: 5rem 1.25rem;
+  }
 
-/* Text link: underline is the affordance. */
-.link {
-  text-decoration: underline;
-  text-decoration-thickness: 1.5px;
-  text-underline-offset: 0.22em;
-  text-decoration-color: var(--line-strong);
-  transition: text-decoration-color 0.15s ease;
-}
-.link:hover {
-  text-decoration-color: currentColor;
-}
+  @media (min-width: 768px) {
+    .section {
+      padding: 8rem 2rem;
+    }
+  }
 
-.btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.6rem;
-  border-radius: 0.3rem;
-  padding: 0.85rem 1.45rem;
-  font-weight: 500;
-  letter-spacing: 0.015em;
-  font-size: 1rem;
-  line-height: 1.2;
-  /* Fast ease-out on transform and colour only: feels instant, never floaty. */
-  transition:
-    transform 0.16s cubic-bezier(0.23, 1, 0.32, 1),
-    background-color 0.16s ease-out,
-    border-color 0.16s ease-out,
-    box-shadow 0.16s ease-out;
-}
-.btn:active {
-  transform: scale(0.97);
-}
-.btn-primary {
-  background: var(--fg);
-  color: var(--bg);
-}
-.btn-primary:hover {
-  background: color-mix(in oklab, var(--fg) 86%, var(--accent));
-}
-.dark .btn-primary {
-  background: var(--accent);
-  color: #14110d;
-}
-.dark .btn-primary:hover {
-  background: #dcc089;
-}
-.btn-quiet {
-  border: 1px solid var(--line-strong);
-  color: var(--fg);
-}
-.btn-quiet:hover {
-  border-color: var(--fg);
-}
-.dark .btn-quiet {
-  background: var(--surface);
-}
+  .container-x {
+    max-width: 1200px;
+    margin: 0 auto;
+  }
 
-/* A panel that sits above the page: white in light, raised navy at night. */
-.raised {
-  background: var(--raised);
-}
-.dark .raised {
-  background: linear-gradient(180deg, #1f1a15 0%, #15120e 100%);
-  box-shadow: inset 0 1px 0 rgba(243, 237, 226, 0.06), 0 0 0 1px var(--line-strong), 0 30px 80px -40px rgba(0, 0, 0, 0.8);
-}
+  /* Text link: underline is the affordance. */
+  .link {
+    text-decoration: underline;
+    text-decoration-thickness: 1.5px;
+    text-underline-offset: 0.22em;
+    text-decoration-color: var(--line-strong);
+    transition: text-decoration-color 0.15s ease;
+  }
+  .link:hover {
+    text-decoration-color: currentColor;
+  }
+
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+    border-radius: 0.3rem;
+    padding: 0.85rem 1.45rem;
+    font-weight: 500;
+    letter-spacing: 0.015em;
+    font-size: 1rem;
+    line-height: 1.2;
+    /* Fast ease-out on transform and colour only: feels instant, never floaty. */
+    transition:
+      transform 0.16s cubic-bezier(0.23, 1, 0.32, 1),
+      background-color 0.16s ease-out,
+      border-color 0.16s ease-out,
+      box-shadow 0.16s ease-out;
+  }
+  .btn:active {
+    transform: scale(0.97);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--on-accent);
+  }
+  .btn-primary:hover {
+    background: color-mix(in oklab, var(--accent) 84%, var(--fg));
+  }
+  .dark .btn-primary {
+    background: var(--accent);
+    color: #14110d;
+  }
+  .dark .btn-primary:hover {
+    background: #dcc089;
+  }
+  .btn-quiet {
+    border: 1px solid var(--line-strong);
+    color: var(--fg);
+  }
+  .btn-quiet:hover {
+    border-color: var(--fg);
+  }
+  .dark .btn-quiet {
+    background: var(--surface);
+  }
+
+  /* A panel that sits above the page: white in light, raised navy at night. */
+  .raised {
+    background: var(--raised);
+  }
+  .dark .raised {
+    background: linear-gradient(180deg, #1f1a15 0%, #15120e 100%);
+    box-shadow:
+      inset 0 1px 0 rgba(243, 237, 226, 0.06),
+      0 0 0 1px var(--line-strong),
+      0 30px 80px -40px rgba(0, 0, 0, 0.8);
+  }
 }
 
 /* Sound toggle equaliser */
 @keyframes eq {
-  0%, 100% { height: 4px; }
-  50% { height: 16px; }
+  0%,
+  100% {
+    height: 4px;
+  }
+  50% {
+    height: 16px;
+  }
 }
 .eq-bar {
   height: 4px;
@@ -211,8 +293,14 @@ body {
 */
 @keyframes rise {
   /* rows stand up from the floor like tablets as they come into view */
-  from { opacity: 0; transform: perspective(1200px) translate3d(0, 46px, -90px) rotateX(16deg); }
-  to { opacity: 1; transform: none; }
+  from {
+    opacity: 0;
+    transform: perspective(1200px) translate3d(0, 46px, -90px) rotateX(16deg);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
 }
 @supports (animation-timeline: view()) {
   @media (prefers-reduced-motion: no-preference) {
@@ -226,17 +314,28 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .eq-bar { animation: none; height: 10px; }
+  .eq-bar {
+    animation: none;
+    height: 10px;
+  }
 }
 
 @media (pointer: coarse) and (prefers-reduced-motion: no-preference) {
-  html { scroll-behavior: smooth; }
+  html {
+    scroll-behavior: smooth;
+  }
 }
 
 /* The one load moment: the figure steps up into his panel. */
 @keyframes step-in {
-  from { transform: translateY(7%); opacity: 0; }
-  to { transform: none; opacity: 1; }
+  from {
+    transform: translateY(7%);
+    opacity: 0;
+  }
+  to {
+    transform: none;
+    opacity: 1;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .hero-figure {
@@ -247,14 +346,24 @@ body {
 /* The backdrop he stands against: a studio wall lit from above, never yellow. */
 .avatar-stage {
   background:
-    radial-gradient(120% 70% at 50% 0%, rgba(126, 150, 255, 0.42), transparent 62%),
+    radial-gradient(
+      120% 70% at 50% 0%,
+      rgba(126, 150, 255, 0.42),
+      transparent 62%
+    ),
     linear-gradient(180deg, #1b2452 0%, #0d1230 100%);
 }
 .dark .hero-glow {
-  background-image: radial-gradient(52rem 34rem at 82% 8%, rgba(110, 134, 255, 0.14), transparent 70%);
+  background-image: radial-gradient(
+    52rem 34rem at 82% 8%,
+    rgba(110, 134, 255, 0.14),
+    transparent 70%
+  );
 }
 .dark .hero-panel {
-  box-shadow: 0 0 0 1px rgba(142, 162, 255, 0.35), 0 40px 120px -40px rgba(92, 118, 255, 0.45);
+  box-shadow:
+    0 0 0 1px rgba(142, 162, 255, 0.35),
+    0 40px 120px -40px rgba(92, 118, 255, 0.45);
 }
 
 /* A button sitting on the tinted surface: inverse of it in either theme. */
@@ -283,7 +392,10 @@ body {
   height: 1px;
   background: var(--fg-soft);
   opacity: 0.5;
-  transition: width 0.4s ease, background 0.4s ease, opacity 0.4s ease;
+  transition:
+    width 0.4s ease,
+    background 0.4s ease,
+    opacity 0.4s ease;
 }
 .world-dot[data-on="1"] .world-dot-mark,
 .world-dot:hover .world-dot-mark {
@@ -295,7 +407,11 @@ body {
 /* The written record: gallery walls, with a hairline between rooms. */
 .details-page {
   background:
-    radial-gradient(70rem 36rem at 50% -8rem, rgba(201, 168, 106, 0.1), transparent 70%),
+    radial-gradient(
+      70rem 36rem at 50% -8rem,
+      color-mix(in oklab, var(--accent) 7%, transparent),
+      transparent 70%
+    ),
     var(--bg);
 }
 .details-page .section + .section {
@@ -315,24 +431,59 @@ body {
 }
 .hall-fade {
   background:
-    linear-gradient(180deg, rgba(12, 10, 7, 0.72) 0%, rgba(12, 10, 7, 0) 18%),
-    linear-gradient(90deg, rgba(12, 10, 7, 0.9) 0%, rgba(12, 10, 7, 0.62) 34%, rgba(12, 10, 7, 0) 62%),
-    linear-gradient(180deg, rgba(12, 10, 7, 0) 62%, rgba(12, 10, 7, 0.8) 88%, var(--bg) 100%);
+    linear-gradient(
+      180deg,
+      rgba(var(--hero-veil), 0.7) 0%,
+      rgba(var(--hero-veil), 0) 18%
+    ),
+    linear-gradient(
+      90deg,
+      rgba(var(--hero-veil), 0.94) 0%,
+      rgba(var(--hero-veil), 0.7) 34%,
+      rgba(var(--hero-veil), 0) 62%
+    ),
+    linear-gradient(
+      180deg,
+      rgba(var(--hero-veil), 0) 62%,
+      rgba(var(--hero-veil), 0.82) 88%,
+      var(--bg) 100%
+    );
 }
 @media (max-width: 767px) {
   .hall-fade {
     background:
-      linear-gradient(180deg, rgba(12, 10, 7, 0.7) 0%, rgba(12, 10, 7, 0) 20%),
-      linear-gradient(180deg, rgba(12, 10, 7, 0) 30%, rgba(12, 10, 7, 0.86) 62%, var(--bg) 100%);
+      linear-gradient(
+        180deg,
+        rgba(var(--hero-veil), 0.7) 0%,
+        rgba(var(--hero-veil), 0) 20%
+      ),
+      linear-gradient(
+        180deg,
+        rgba(var(--hero-veil), 0) 30%,
+        rgba(var(--hero-veil), 0.9) 62%,
+        var(--bg) 100%
+      );
   }
 }
 @keyframes hall-in {
-  from { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(6px); }
-  to { opacity: 1; transform: none; filter: none; }
+  from {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    filter: blur(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+    filter: none;
+  }
 }
 @keyframes hall-dolly {
-  from { transform: scale(1.1); }
-  to { transform: none; }
+  from {
+    transform: scale(1.1);
+  }
+  to {
+    transform: none;
+  }
 }
 @media (prefers-reduced-motion: no-preference) {
   .hall-in {
@@ -344,13 +495,13 @@ body {
   }
 }
 .hall-ghost {
-  color: #f3ede2;
-  border: 1px solid rgba(243, 237, 226, 0.32);
-  background: rgba(12, 10, 7, 0.35);
+  color: var(--hero-ink);
+  border: 1px solid var(--line-strong);
+  background: rgba(var(--hero-veil), 0.45);
   backdrop-filter: blur(8px);
 }
 .hall-ghost:hover {
-  border-color: #c9a86a;
+  border-color: var(--accent);
 }
 
 /* the tab into the 3D walk: a bronze pill with a small flame */
@@ -359,12 +510,14 @@ body {
   align-items: center;
   gap: 0.5rem;
   padding: 0.35rem 0.85rem;
-  border: 1px solid rgba(201, 168, 106, 0.55);
+  border: 1px solid color-mix(in oklab, var(--accent) 55%, transparent);
   border-radius: 999px;
   font-size: 0.92rem;
   font-weight: 600;
-  color: #e3c58a;
-  transition: background 0.3s ease, color 0.3s ease;
+  color: var(--accent);
+  transition:
+    background 0.3s ease,
+    color 0.3s ease;
 }
 .walk-tab::before {
   content: "";
@@ -375,8 +528,8 @@ body {
   box-shadow: 0 0 10px 2px rgba(255, 157, 77, 0.7);
 }
 .walk-tab:hover {
-  background: rgba(201, 168, 106, 0.14);
-  color: #f3ede2;
+  background: color-mix(in oklab, var(--accent) 12%, transparent);
+  color: var(--fg);
 }
 
 /* cards lean toward the pointer, lit where it rests */
@@ -390,7 +543,11 @@ body {
 }
 .details-page [data-lit="1"] {
   transition: transform 0.12s linear;
-  background-image: radial-gradient(22rem 22rem at var(--mx, 50%) var(--my, 50%), rgba(255, 190, 110, 0.1), transparent 70%);
+  background-image: radial-gradient(
+    22rem 22rem at var(--mx, 50%) var(--my, 50%),
+    rgba(255, 190, 110, 0.1),
+    transparent 70%
+  );
 }
 
 /* between rooms: a meander inlaid in bronze, instead of a plain hairline */
@@ -403,7 +560,8 @@ body {
   inset: 0 0 auto 0;
   height: 14px;
   opacity: 0.38;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M0 13H14V1H26V9H18V5H22' fill='none' stroke='%23c9a86a' stroke-width='1.2'/%3E%3Cpath d='M0 13.5H28M0 .5H28' stroke='%23c9a86a' stroke-width='.6'/%3E%3C/svg%3E") repeat-x center / 28px 14px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='14' viewBox='0 0 28 14'%3E%3Cpath d='M0 13H14V1H26V9H18V5H22' fill='none' stroke='%238e6630' stroke-width='1.2'/%3E%3Cpath d='M0 13.5H28M0 .5H28' stroke='%238e6630' stroke-width='.6'/%3E%3C/svg%3E")
+    repeat-x center / 28px 14px;
 }
 
 /* a whisper of stone grain over the whole record */

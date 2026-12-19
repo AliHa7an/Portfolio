@@ -35,8 +35,19 @@ export default function Providers({ children }: { children: React.ReactNode }) {
     };
   }, [walk]);
 
+  // ?palette=a|b|c previews one of the three palettes on any page
+  useEffect(() => {
+    const p = new URLSearchParams(window.location.search).get("palette");
+    if (p) document.documentElement.dataset.palette = p;
+  }, [path]);
+
   return (
-    <ThemeProvider attribute="class" defaultTheme="dark" forcedTheme="dark" enableSystem={false}>
+    <ThemeProvider
+      attribute="class"
+      defaultTheme="light"
+      storageKey="alihexan-theme"
+      enableSystem={false}
+    >
       <SoundProvider>{children}</SoundProvider>
     </ThemeProvider>
   );
