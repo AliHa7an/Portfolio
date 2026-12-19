@@ -39,7 +39,7 @@ export default function HallHero() {
     const load = () => {
       started = true;
       const night = document.documentElement.classList.contains("dark");
-      const size = window.innerWidth < 900 ? "854" : "1280";
+      const size = window.innerWidth < 900 ? "960" : "1920";
       const src = `/home/hall-${night ? "night" : "day"}-${size}.mp4`;
       if (v.getAttribute("src") === src) return;
       v.removeAttribute("data-on");
@@ -83,7 +83,7 @@ export default function HallHero() {
       at.y += (aim.y - at.y) * 0.06;
       const h = root.offsetHeight || 1;
       const s = Math.min(1, Math.max(0, window.scrollY / h));
-      plate.style.transform = `translate3d(${(-at.x * 22).toFixed(2)}px, ${(-at.y * 14 + s * h * 0.28).toFixed(2)}px, 0) scale(${(1.04 + s * 0.08).toFixed(4)})`;
+      plate.style.transform = `translate3d(${(-at.x * 22).toFixed(2)}px, ${(-at.y * 14 + s * h * 0.28).toFixed(2)}px, 0) scale(${(1.015 + s * 0.08).toFixed(4)})`;
       text.style.transform = `translate3d(${(at.x * 6).toFixed(2)}px, ${(at.y * 4 - s * 60).toFixed(2)}px, 0)`;
       text.style.opacity = String(1 - s * 1.3);
     };
@@ -110,8 +110,8 @@ export default function HallHero() {
       >
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/home/hall-day-poster.webp"
-          srcSet="/home/hall-day-poster-800.webp 800w, /home/hall-day-poster.webp 1600w"
+          src="/home/hall-day-still.webp"
+          srcSet="/home/hall-day-still-800.webp 800w, /home/hall-day-still.webp 1600w"
           sizes="100vw"
           alt=""
           fetchPriority="high"
@@ -119,8 +119,8 @@ export default function HallHero() {
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/home/hall-night-poster.webp"
-          srcSet="/home/hall-night-poster-800.webp 800w, /home/hall-night-poster.webp 1600w"
+          src="/home/hall-night-still.webp"
+          srcSet="/home/hall-night-still-800.webp 800w, /home/hall-night-still.webp 1600w"
           sizes="100vw"
           alt=""
           loading="lazy"

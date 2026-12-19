@@ -1,4 +1,5 @@
 import { ArrowUpRight, Lock } from "lucide-react";
+import ProjectOrb from "./ProjectOrb";
 import SectionHeader from "./SectionHeader";
 
 type Project = {
@@ -11,6 +12,10 @@ type Project = {
   category: string;
   hideLink?: boolean;
 };
+
+/** One id per project row, so a tablet in the gallery can take you to its row below. */
+export const projectId = (title: string) =>
+  "project-" + title.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export const projects: Project[] = [
   {
@@ -137,6 +142,7 @@ export default function Projects() {
           title="Selected work"
           description="Products with real users: AI assistants, marketplaces, healthcare platforms and creator tools."
         />
+        <ProjectOrb />
         <ul>
           {projects.map((p) => {
             const live = !p.hideLink && p.url;
@@ -167,7 +173,7 @@ export default function Projects() {
             );
             const row = "group grid transition-[padding] duration-200 hover:md:pl-3 gap-x-8 gap-y-3 border-t border-line-strong py-7 md:grid-cols-12 md:py-9";
             return (
-              <li key={p.title} className="rise">
+              <li key={p.title} id={projectId(p.title)} className="rise scroll-mt-28">
                 {live ? (
                   <a href={p.url} target="_blank" rel="noreferrer" className={row}>
                     {body}

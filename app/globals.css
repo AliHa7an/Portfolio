@@ -527,3 +527,119 @@ body {
   opacity: 0.05;
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .75 0 0 0 .9 0'/%3E%3C/filter%3E%3Crect width='160' height='160' filter='url(%23n)'/%3E%3C/svg%3E");
 }
+
+/* ---------- the gallery of work: tablets on a slowly turning ring ---------- */
+.orb-stage {
+  perspective: 1300px;
+  overflow: hidden;
+  touch-action: pan-y;
+  cursor: grab;
+}
+.orb-stage:active {
+  cursor: grabbing;
+}
+.orb-glow {
+  background: radial-gradient(closest-side, color-mix(in oklab, var(--accent) 12%, transparent), transparent 72%);
+}
+.orb-world {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.orb-card {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 210px;
+  min-height: 132px;
+  padding: 0.85rem 1rem 0.9rem;
+  border: 1px solid color-mix(in oklab, var(--bronze) 55%, transparent);
+  border-radius: 0.3rem;
+  background:
+    linear-gradient(160deg, rgba(255, 255, 255, 0.7), rgba(255, 255, 255, 0) 55%),
+    var(--surface);
+  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px color-mix(in oklab, var(--bronze) 35%, transparent),
+    0 18px 40px -24px rgba(40, 30, 15, 0.45);
+  color: var(--fg);
+  transition: box-shadow 0.25s ease, border-color 0.25s ease;
+}
+.orb-card:hover,
+.orb-card:focus-visible {
+  border-color: var(--accent);
+  box-shadow: inset 0 0 0 3px var(--surface), inset 0 0 0 4px var(--accent), 0 22px 46px -22px rgba(14, 94, 75, 0.45);
+}
+.dark .orb-card {
+  background: linear-gradient(160deg, rgba(255, 255, 255, 0.06), rgba(255, 255, 255, 0) 55%), var(--raised);
+}
+@media (max-width: 767px) {
+  .orb-card {
+    width: 150px;
+    min-height: 104px;
+    padding: 0.65rem 0.75rem;
+  }
+}
+
+/* ---------- the bronze seal in the contact band ---------- */
+.seal {
+  --s: 112px;
+  width: var(--s);
+  height: var(--s);
+  perspective: 900px;
+}
+@media (min-width: 1024px) {
+  .seal {
+    --s: 172px;
+  }
+}
+.seal-coin {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  transform: rotateY(-24deg);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .seal-coin {
+    animation: seal-spin 18s linear infinite;
+  }
+}
+@keyframes seal-spin {
+  from { transform: rotateX(8deg) rotateY(0deg); }
+  to { transform: rotateX(8deg) rotateY(360deg); }
+}
+.seal-edge {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: #6f4c1f;
+}
+.seal-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  backface-visibility: hidden;
+  background: radial-gradient(circle at 34% 28%, #f2d79f 0%, #c99a52 38%, #9a6c2f 70%, #6f4c1f 100%);
+  box-shadow: inset 0 -6px 14px rgba(60, 38, 10, 0.45), inset 0 4px 10px rgba(255, 240, 200, 0.5);
+}
+.seal-front {
+  transform: translateZ(5px);
+}
+.seal-back {
+  transform: rotateY(180deg) translateZ(5px);
+}
+.seal-mark {
+  position: relative;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: calc(var(--s) * 0.34);
+  line-height: 1;
+  letter-spacing: 0.02em;
+  color: #4a3010;
+  text-shadow: 0 1px 0 rgba(255, 236, 190, 0.7), 0 -1px 0 rgba(40, 24, 6, 0.35);
+}
+.seal-small {
+  font-size: calc(var(--s) * 0.15);
+  text-align: center;
+  line-height: 1.05;
+}

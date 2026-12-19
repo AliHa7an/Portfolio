@@ -14,8 +14,8 @@ export default function Home() {
       <link
         rel="preload"
         as="image"
-        href="/home/hall-day-poster.webp"
-        imageSrcSet="/home/hall-day-poster-800.webp 800w, /home/hall-day-poster.webp 1600w"
+        href="/home/hall-day-still.webp"
+        imageSrcSet="/home/hall-day-still-800.webp 800w, /home/hall-day-still.webp 1600w"
         imageSizes="100vw"
         fetchPriority="high"
       />

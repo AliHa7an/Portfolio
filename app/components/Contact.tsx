@@ -1,6 +1,7 @@
 import { GithubIcon, LinkedinIcon } from "./BrandIcons";
 import { Mail, MessageCircle, Phone } from "lucide-react";
 import { whatsappLink } from "../story/content";
+import Seal from "./Seal";
 
 const channels = [
   { Icon: MessageCircle, label: "WhatsApp", value: "+92 311 542 7994", href: whatsappLink("Hi Ali, I found you through your portfolio.") },
@@ -13,8 +14,11 @@ export default function Contact() {
   return (
     <section id="contact" className="section">
       <div className="container-x">
-        <div className="rounded-md border border-line-strong bg-sun px-6 py-12 text-on-sun md:px-14 md:py-20">
-          <h2 className="display max-w-4xl text-[clamp(2.5rem,6.4vw,5.25rem)]">
+        <div className="relative rounded-md border border-line-strong bg-sun px-6 py-12 text-on-sun md:px-14 md:py-20">
+          <div className="mb-8 lg:absolute lg:right-14 lg:top-16 lg:mb-0">
+            <Seal />
+          </div>
+          <h2 className="display max-w-4xl text-[clamp(2.5rem,6.4vw,5.25rem)] lg:pr-56">
             Have a role or a product in mind? Write to me.
           </h2>
           <p className="mt-6 max-w-[56ch] text-lg">

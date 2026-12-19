@@ -619,7 +619,10 @@ export default function World() {
         if (id === "arrival") faces.push(new Promise<void>((r) => (done = r)));
         const tex = keep(
           loader.load(
-            `/world/hassan-${pose}-v4.webp`,
+            // the home page's film is recorded from a 2x upscaled picture, so he stays sharp full screen
+            params.has("film") && pose === "wave"
+              ? "/world/hassan-wave-hd.webp"
+              : `/world/hassan-${pose}-v4.webp`,
             () => done(),
             undefined,
             () => done(),
@@ -2446,13 +2449,13 @@ export default function World() {
         {/* the hall, out of focus, while the real one is built: it sharpens into the scene */}
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/home/hall-day-poster-800.webp"
+          src="/home/hall-day-still-800.webp"
           alt=""
           className="absolute inset-0 h-full w-full scale-110 object-cover object-[70%_center] opacity-70 blur-2xl dark:hidden"
         />
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img
-          src="/home/hall-night-poster-800.webp"
+          src="/home/hall-night-still-800.webp"
           alt=""
           className="absolute inset-0 hidden h-full w-full scale-110 object-cover object-[70%_center] opacity-60 blur-2xl dark:block"
         />
