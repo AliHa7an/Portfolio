@@ -30,6 +30,20 @@ export async function advise(input:string,s:Conversation={},web=false):Promise<R
  const base=respond(q,s,web);
  const fallback:Result={...base,engine:"catalogue"};
  if(command.test(q)||base.forward||s.step==="human"||base.reply.startsWith("Please leave out")||!q)return fallback;
+ // A WhatsApp draft is untrusted client text. Rebuild prices from the catalogue,
+ // ask for any missing fields and require a separate SEND before emailing Ali.
+ if(!web&&input.startsWith("Hi Ali, please review my enquiry.")){
+   const lines=input.trim().split(/\r?\n/);
+   const offer=SERVICES.find(x=>lines[1]?.startsWith(x.title+" · "));
+   if(offer){
+     const get=(key:string)=>lines.find(line=>line.startsWith(key+" — "))?.slice(key.length+3).trim().slice(0,600);
+     const draft:Session={id:offer.id,goal:get("Scope"),budget:get("Budget"),deadline:get("Timing")};
+     if(/\b(password|otp|pin code|card number|api key)\b|(?:\d[ -]?){13,19}/i.test(input))return {state:s,engine:"catalogue",reply:"Please remove payment details and credentials before sharing your brief."};
+     draft.step=!draft.goal?"goal":!draft.budget?"budget":!draft.deadline?"deadline":"review";
+     const prompt={goal:"What should the first version do?",budget:"What budget in USD should Ali work with?",deadline:"When would you like it ready?",review:"Type SEND to pass this to Ali, EDIT to change it or CANCEL to discard. Ali confirms all terms."};
+     return {state:draft,reply:"I’m Ali’s automated assistant. Here’s the brief from the website.\n\n"+brief(draft)+"\n\n"+prompt[draft.step],engine:"catalogue"};
+   }
+ }
  const turns=s.turns?.slice(-4)||[];
  const {turns:ignored,...prior}=s;void ignored;
  const match=rank(q);
@@ -56,11 +70,12 @@ export async function advise(input:string,s:Conversation={},web=false):Promise<R
  if(!offer||historical&&!sales)return finish(ai?.advice||(sales?"Which service and budget are you considering? I can suggest a smaller first milestone. Ali confirms all prices.":base.reply),prior,ai?"generative":"catalogue");
  const state:Session=prior.id===id?{...prior}:{id};
  const amount=q.match(/(?:\$|USD\s*)\s*\d[\d,]*(?:\.\d+)?(?:\s*[-–]\s*\$?\d[\d,]*)?/i)?.[0];
+ const when=q.match(/\b(?:by (?:next )?(?:monday|tuesday|wednesday|thursday|friday|saturday|sunday)|(?:in|within) (?:a|an|one|two|three|four|\d+) (?:days?|weeks?|months?)|next (?:week|month|quarter))\b/i)?.[0];
  const detail=base.state.id===id&&base.state.step!==s.step&&!sales&&!q.endsWith("?")?base.state:{};
  state.goal=ai?.goal||state.goal||detail.goal||(prospect?q:undefined);
  state.budget=ai?.budget||state.budget||detail.budget||((sales||prospect)?amount:undefined);
  if(sales&&amount)state.budget=amount;
- state.deadline=ai?.deadline||state.deadline||detail.deadline;
+ state.deadline=ai?.deadline||when||state.deadline||detail.deadline;
  if(id==="consultation")state.budget="$5 for 10 minutes";
  const price=offer.title+" · "+rate(offer);
  let lead=ai?.advice||offer.summary;
