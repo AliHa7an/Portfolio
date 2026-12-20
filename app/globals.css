@@ -1645,3 +1645,13 @@ html .exhibit-image.model-ready{mix-blend-mode:normal}
 @media(prefers-reduced-motion:no-preference){
  html .inspecting img{transform:perspective(800px) rotateX(var(--rx,5deg)) rotateY(var(--ry,-12deg)) scale(1.1)}
 }
+
+/* Frame the dark product photography against a light page at its original contrast. */
+html:not(.dark) .about-feature {
+  isolation: isolate;
+  background: #090b11;
+  border-radius: 1.25rem;
+  box-shadow: 0 14px 44px rgb(19 28 48 / 13%);
+  overflow: hidden;
+}
+html:not(.dark) .about-feature .exhibit-image { mix-blend-mode: normal; }
