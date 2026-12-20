@@ -1,101 +1,139 @@
-import { Check, MessageCircle, PhoneCall } from "lucide-react";
-import SectionHeader from "./SectionHeader";
-import { whatsappLink } from "../story/content";
+"use client";
 
-const sites = ["Portfolio site", "Business or company website", "Shopify store", "WooCommerce store"];
-const ai = ["AI agents", "Website chatbots", "WhatsApp bots", "Voice assistants", "Workflow automation"];
+import { useEffect, useState } from "react";
+import { Bot, CalendarDays, Check, ChevronRight, Code, Mail, MessageCircle, Minus, Plus, Smartphone, Store } from "lucide-react";
+import { whatsappLink } from "../story/content";
+import { APPROVAL_NOTE, CATEGORIES, MILESTONES, SERVICES, rateLabel, type Category, type Service } from "../story/services";
+
+const icons = { Development: Code, "AI & automation": Bot, "E-commerce": Store, "App publishing": Smartphone, Consulting: CalendarDays };
+const categories = CATEGORIES.filter((c): c is Category => c !== "All");
+const unitNames: Record<Service["billing"], string> = {
+  "10 minutes": "10-minute block", hour: "hour", listing: "listing", task: "task", project: "project",
+};
+
+function shortRate(service: Service) {
+  if (service.rate === null) return "Custom quote";
+  const unit = service.billing === "hour" ? "hr" : service.billing === "10 minutes" ? "10 min" : service.billing;
+  return rateLabel(service) + " / " + unit;
+}
 
 export default function Services() {
+  const [selected, setSelected] = useState("webapp");
+  const [units, setUnits] = useState(1);
+  const [drafts, setDrafts] = useState<Record<string, string>>({});
+  const [preferredTime, setPreferredTime] = useState("");
+  const service = SERVICES.find(item => item.id === selected) ?? SERVICES[0];
+  const notes = drafts[service.id] || "";
+  const isCall = service.id === "consultation";
+  const total = service.rate === null ? null : service.rate * units;
+  const quantity = isCall ? (units * 10) + " minutes" : units + " " + unitNames[service.billing] + (units > 1 ? "s" : "");
+
+  function pick(id: string) {
+    if (!SERVICES.some(item => item.id === id)) return;
+    setSelected(id);
+    setUnits(1);
+  }
+
+  useEffect(() => {
+    const choose = (event: Event) => pick((event as CustomEvent<string>).detail);
+    window.addEventListener("plan", choose);
+    const fromWalk = new URLSearchParams(location.search).get("plan");
+    if (fromWalk) pick(fromWalk);
+    try {
+      const draft = sessionStorage.getItem("walkPlan");
+      sessionStorage.removeItem("walkPlan");
+      if (draft && location.hash === "#estimate") pick(draft);
+    } catch {}
+    return () => window.removeEventListener("plan", choose);
+  }, []);
+
+  const request = [
+    `Hi Ali, I'd like to enquire about ${service.title}.`,
+    total === null ? "Please send me a custom quote." : `Quantity: ${quantity}. Estimated budget: $${total} USD.`,
+    isCall && preferredTime ? `Preferred time (please confirm availability): ${preferredTime}` : "",
+    notes.trim() ? `Requirements: ${notes.trim()}` : "",
+    "Please confirm scope, price, timing and next steps.",
+  ].filter(Boolean).join("\n");
+
+  function prepareEmail() {
+    window.dispatchEvent(new CustomEvent("briefReady", {
+      detail: {interest: service.title, details: request},
+    }));
+  }
+
   return (
-    <section id="services" className="section">
-      <div className="container-x">
-        <SectionHeader
-          title="Need something built? Hire me directly."
-          description="Three ways to work with me outside my full-time job. Message me on WhatsApp and I reply the same day."
-        />
-
-        <div className="grid gap-6 lg:grid-cols-2">
-          <article className="rise flex flex-col rounded-md border border-line-strong bg-sun p-7 text-on-sun md:p-10">
-            <h3 className="display text-4xl md:text-5xl">Websites and online stores</h3>
-            <p className="mt-6 flex items-baseline gap-3">
-              <span className="display text-7xl md:text-8xl">$120</span>
-              <span className="text-lg font-medium">fixed price, unlimited revisions</span>
-            </p>
-            <p className="mt-4 max-w-[46ch] text-lg">
-              One price for the whole site. I keep revising it until you are happy with it.
-            </p>
-            <ul className="mb-8 mt-6 space-y-2 text-lg">
-              {sites.map((s) => (
-                <li key={s} className="flex items-start gap-3">
-                  <Check size={20} strokeWidth={3} className="mt-1 shrink-0" aria-hidden />
-                  {s}
-                </li>
-              ))}
-            </ul>
-            <a
-              href={whatsappLink("Hi Ali, I'd like a website or store for $120. Here is what I need:")}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-on-sun mt-auto self-start !px-6 !py-4 !text-lg md:mt-auto"
-            >
-              <MessageCircle size={20} aria-hidden />
-              Order on WhatsApp
-            </a>
-          </article>
-
-          <article className="rise flex flex-col rounded-md border border-line-strong bg-[#14110d] p-7 text-white dark:bg-raised dark:shadow-[inset_0_1px_0_rgba(255,255,255,0.08),0_0_0_1px_rgba(244,245,248,0.14)] md:p-10">
-            <h3 className="display text-4xl md:text-5xl">AI agents and bots</h3>
-            <p className="mt-6 flex items-baseline gap-3">
-              <span className="display text-5xl md:text-6xl">Quoted per project</span>
-            </p>
-            <p className="mt-4 max-w-[46ch] text-lg text-white/80">
-              Tell me what the bot should do and where it should live. I send a price and a timeline before any
-              work starts.
-            </p>
-            <ul className="mb-8 mt-6 space-y-2 text-lg">
-              {ai.map((s) => (
-                <li key={s} className="flex items-start gap-3">
-                  <Check size={20} strokeWidth={3} className="mt-1 shrink-0 text-[#c9a86a]" aria-hidden />
-                  {s}
-                </li>
-              ))}
-            </ul>
-            <a
-              href={whatsappLink("Hi Ali, I'd like a quote for an AI agent or bot. Here is what it should do:")}
-              target="_blank"
-              rel="noreferrer"
-              className="btn mt-auto self-start !bg-white !px-6 !py-4 !text-lg !text-[#14110d] hover:!bg-[#efe6d2] md:mt-auto"
-            >
-              <MessageCircle size={20} aria-hidden />
-              Ask for a quote on WhatsApp
-            </a>
+    <section id="services" className="section pricing-studio">
+      <div className="container-x" id="estimate">
+        <header className="pricing-head">
+          <h2 className="display">Services &amp; pricing</h2>
+          <button className="btn btn-quiet" onClick={() => pick("consultation")}>
+            <CalendarDays size={17} /> Book a $5 call
+          </button>
+        </header>
+        <div className="pricing-tabs" role="group" aria-label="Service categories">
+          {categories.map(category => {
+            const Icon = icons[category];
+            const first = SERVICES.find(item => item.category === category)!;
+            return <button key={category} aria-pressed={service.category === category}
+              onClick={() => pick(first.id)}><Icon size={18} />{category}</button>;
+          })}
+        </div>
+        <select id="service-select" aria-label="Choose a service" value={selected}
+          onChange={event => pick(event.target.value)}>
+          {categories.map(category => <optgroup key={category} label={category}>
+            {SERVICES.filter(item => item.category === category).map(item =>
+              <option key={item.id} value={item.id}>{item.title}</option>)}
+          </optgroup>)}
+        </select>
+        <div className="pricing-workspace">
+          <div className="pricing-menu" role="group" aria-label={service.category + " services"}>
+            {SERVICES.filter(item => item.category === service.category).map(item =>
+              <button key={item.id} aria-pressed={selected === item.id} onClick={() => pick(item.id)}>
+                <span>{item.title}<small>{shortRate(item)}</small></span><ChevronRight size={18} />
+              </button>)}
+          </div>
+          <article className="pricing-detail" key={selected} aria-label="Service estimate">
+            <div className="pricing-body">
+              <h3>{service.title}</h3>
+              <p>{service.summary}</p>
+              <ul>{service.included.map(item => <li key={item}><Check size={15} />{item}</li>)}</ul>
+            </div>
+            <div className="pricing-quote">
+              <div aria-live="polite">
+                <strong>{total === null ? "Custom quote" : (service.fixed ? "" : "From ") + "$" + total.toLocaleString("en-US")}</strong>
+                {total !== null && <small>USD · {quantity}</small>}
+              </div>
+              {total !== null && <div className="pricing-steps">
+                <button onClick={() => setUnits(units - 1)} disabled={units === 1} aria-label="Decrease quantity"><Minus size={15}/></button>
+                <input aria-label={unitNames[service.billing] + " quantity"} type="number" min={1} max={100}
+                  value={units} onFocus={event => event.target.select()}
+                  onChange={event => setUnits(Math.max(1, Math.min(100, Math.floor(Number(event.target.value) || 1))))} />
+                <button onClick={() => setUnits(units + 1)} disabled={units === 100} aria-label="Increase quantity"><Plus size={15}/></button>
+              </div>}
+            </div>
+            {isCall && <input className="pricing-time" aria-label="Preferred time and time zone"
+              value={preferredTime} onChange={event => setPreferredTime(event.target.value)}
+              placeholder="Preferred time and time zone (optional)" maxLength={120} />}
+            <details className="pricing-options">
+              <summary>{service.billing === "project" ? "Milestones & project notes" : "Add a note"}</summary>
+              {service.billing === "project" && <div className="pricing-phases">
+                {MILESTONES.map(m => <div key={m.name}>{m.name}<b>{total === null ? m.percent + "%" : "$" + total * m.percent / 100}</b></div>)}
+              </div>}
+              <textarea aria-label="Project notes" rows={2} value={notes} maxLength={1060}
+                placeholder="Tell me about your goals or deadline"
+                onChange={event => setDrafts({...drafts, [selected]: event.target.value})} />
+            </details>
+            <div className="pricing-actions">
+              <a className="btn btn-primary" href={whatsappLink(request)} target="_blank" rel="noreferrer">
+                <MessageCircle size={18}/> {isCall ? "Request a call" : "WhatsApp"}
+              </a>
+              <a className="btn btn-quiet" href="#contact" onClick={prepareEmail}><Mail size={17}/> Email Ali</a>
+            </div>
+            <p className="pricing-fine">{isCall ? "I’ll confirm your time by message. No payment is taken here." :
+              service.category === "App publishing" || service.id === "daraz" || service.id === "etsy-shop" ?
+              APPROVAL_NOTE : "I’ll confirm the scope, timeline and price before work begins."}</p>
           </article>
         </div>
-
-        <article className="rise raised mt-6 grid gap-x-10 gap-y-6 rounded-md border border-line-strong p-7 md:p-10 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-7">
-            <h3 className="display text-4xl md:text-5xl">Talk a problem through with me</h3>
-            <p className="mt-4 max-w-[58ch] text-lg text-fg-soft">
-              A call about your application&apos;s architecture and design, a development decision you are stuck
-              on, or how to approach a hard problem. Book as many ten-minute blocks as you need.
-            </p>
-          </div>
-          <div className="lg:col-span-5 lg:justify-self-end">
-            <p className="flex items-baseline gap-3">
-              <span className="display text-7xl md:text-8xl">$5</span>
-              <span className="text-lg font-medium">per 10 minutes</span>
-            </p>
-            <a
-              href={whatsappLink("Hi Ali, I'd like to book a consultation call ($5 per 10 minutes). The topic is:")}
-              target="_blank"
-              rel="noreferrer"
-              className="btn btn-primary mt-5 !px-6 !py-4 !text-lg"
-            >
-              <PhoneCall size={20} aria-hidden />
-              Book a call on WhatsApp
-            </a>
-          </div>
-        </article>
       </div>
     </section>
   );

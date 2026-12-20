@@ -63,3 +63,6 @@ Desktop.ini
 .cache
 .turbo
 .eslintcache
+
+/reference-assets/
+__pycache__/

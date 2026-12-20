@@ -2,9 +2,10 @@ import type { Metadata } from "next";
 import World from "./World";
 
 export const metadata: Metadata = {
+  alternates: {canonical:"/world"},
   title: "Ali Hassan — a 3D walk through his work",
   description:
-    "Walk a torch-lit hall through Ali Hassan's skills, AI agents, workflows, services, experience and shipped products. His avatar talks you through it.",
+    "Explore Ali Hassan’s interactive digital studio: AI agents, workflows, mobile apps, e-commerce services, app publishing, experience and shipped products.",
 };
 
 export default function Page() {

@@ -7,33 +7,13 @@ import Footer from "./components/Footer";
 import WhatsAppButton from "./components/WhatsAppButton";
 import { LazyExtras } from "./components/Lazy";
 
-const title = "Ali Hassan, senior full stack and AI engineer";
+const title = "Ali Hassan | Full Stack Developer & AI Engineer";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://alihexan.com"),
   title,
   description:
-    "Ali Hassan builds production web, mobile and AI systems: React, Next.js, NestJS, Python, AI agents and voice assistants. Seven years, six companies, clients on four continents.",
-  keywords: [
-    "Ali Hassan",
-    "Full Stack Developer",
-    "AI Engineer",
-    "AI Agents",
-    "AI Automation",
-    "Agentic AI",
-    "Claude Code",
-    "Python",
-    "MERN Stack",
-    "Next.js Developer",
-    "React Developer",
-    "NestJS",
-    "TypeScript",
-    "Vapi",
-    "Node.js",
-    "AWS",
-    "Remote Developer",
-    "Pakistan Developer",
-  ],
+    "Hire Ali Hassan for full stack web apps, mobile development, AI agents, chatbots and workflow automation. Explore his 3D studio or book a $5 call.",
   authors: [{ name: "Ali Hassan", url: "https://github.com/AliHa7an" }],
   creator: "Ali Hassan",
   icons: {
@@ -47,7 +27,7 @@ export const metadata: Metadata = {
     description:
       "Production web, mobile and AI systems. React, Next.js, NestJS, Python, AI agents and voice assistants.",
     type: "website",
-    images: [{ url: "/icon.png", width: 800, height: 800, alt: "Ali Hassan" }],
+    images: [{ url: "/studio/arrival.webp", width: 936, height: 900, alt: "Ali Hassan" }],
   },
   twitter: {
     card: "summary",
@@ -71,7 +51,7 @@ export default function RootLayout({
           <OffHome>
             <Footer />
           </OffHome>
-          <WhatsAppButton />
+          <OffHome><WhatsAppButton /></OffHome>
           <LazyExtras />
         </Providers>
       </body>

@@ -1,4 +1,4 @@
-import SectionHeader from "./SectionHeader";
+import { ArrowDown, GraduationCap } from "lucide-react";
 
 const areas = [
   {
@@ -27,39 +27,11 @@ const areas = [
   },
 ];
 
-export default function About() {
-  return (
-    <section id="about" className="section">
-      <div className="container-x">
-        <SectionHeader
-          title="I take a product from the first diagram to the cloud it runs on."
-          description="I design the system, build the interface and own the deployment. I lead distributed teams, and I care more about features customers use than features that demo well."
-        />
-
-        <div className="grid gap-12 lg:grid-cols-12">
-          <dl className="grid gap-x-10 gap-y-8 sm:grid-cols-2 lg:col-span-8">
-            {areas.map((a) => (
-              <div key={a.title} className="rise border-t-[3px] border-fg pt-4">
-                <dt className="font-display text-xl font-bold tracking-tight">{a.title}</dt>
-                <dd className="mt-2 text-fg-soft">{a.body}</dd>
-              </div>
-            ))}
-          </dl>
-
-          <aside className="lg:col-span-4">
-            <div className="raised rounded-md p-7">
-              <p className="font-display text-2xl font-bold leading-tight tracking-tight">
-                Seven years, six companies, eleven shipped products, clients on four continents.
-              </p>
-              <dl className="mt-6 border-t border-line pt-5">
-                <dt className="text-sm text-muted">Education</dt>
-                <dd className="mt-1 font-medium">BS Computer Science</dd>
-                <dd className="text-fg-soft">Quaid-i-Azam University, Islamabad, 2016 to 2020</dd>
-              </dl>
-            </div>
-          </aside>
-        </div>
-      </div>
-    </section>
-  );
+export default function About(){
+ return <section id="about" className="section compact-about">
+   <div className="container-x about-overview">
+     <div><h2 className="display">From idea to production.</h2><p>I design the system, build the interface and own the deployment. I lead distributed teams and focus on features real customers use.</p><details className="about-more"><summary>Explore my engineering approach <ArrowDown size={16}/></summary><dl>{areas.map(a=><div key={a.title}><dt>{a.title}</dt><dd>{a.body}</dd></div>)}</dl></details></div>
+     <aside className="about-education"><GraduationCap size={27}/><div><span>Education</span><h3>BS Computer Science</h3><p>Quaid-i-Azam University, Islamabad<br/>2016–2020</p></div></aside>
+   </div>
+ </section>
 }

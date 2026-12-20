@@ -11,7 +11,7 @@ import {
   useSyncExternalStore,
 } from "react";
 import { Music, Volume2, VolumeX } from "lucide-react";
-import { HERO_INTRO } from "../story/content";
+
 import { speak, speech, stopSpeech, unlockAudio } from "../story/speech";
 
 type SoundName = "hover" | "click" | "chime" | "whoosh";
@@ -22,10 +22,10 @@ export type SayOptions = {
 };
 
 type SoundApi = {
-  /** His voice. On by default; starts at the visitor's first click, tap or key press. */
+  /** His voice. Off by default; starts at the visitor's first click, tap or key press. */
   voice: boolean;
   toggleVoice: () => void;
-  /** A deep old-world score and interface sounds. On by default, kept under the voice. */
+  /** A deep old-world score and interface sounds. Off by default, kept under the voice. */
   music: boolean;
   toggleMusic: () => void;
   play: (name: SoundName) => void;
@@ -35,9 +35,9 @@ type SoundApi = {
 };
 
 const SoundContext = createContext<SoundApi>({
-  voice: true,
+  voice: false,
   toggleVoice: () => {},
-  music: true,
+  music: false,
   toggleMusic: () => {},
   play: () => {},
   say: () => false,
@@ -52,6 +52,7 @@ export const useSpeech = () => useSyncExternalStore(speech.subscribe, speech.get
 /* ─── On/off choices, remembered across visits ───────────────── */
 
 function makePref(key: string) {
+  let memory = false;
   const listeners = new Set<() => void>();
   return {
     subscribe(cb: () => void) {
@@ -60,12 +61,13 @@ function makePref(key: string) {
     },
     get() {
       try {
-        return window.localStorage.getItem(key) !== "1";
+        return window.localStorage.getItem(key) === "0";
       } catch {
-        return true;
+        return memory;
       }
     },
     set(on: boolean) {
+      memory = on;
       try {
         window.localStorage.setItem(key, on ? "0" : "1");
       } catch {
@@ -233,8 +235,8 @@ async function createEngine(): Promise<Engine> {
 /* ─── Provider ───────────────────────────────────────────────── */
 
 export function SoundProvider({ children }: { children: React.ReactNode }) {
-  const voice = useSyncExternalStore(voicePref.subscribe, voicePref.get, () => true);
-  const music = useSyncExternalStore(musicPref.subscribe, musicPref.get, () => true);
+  const voice = useSyncExternalStore(voicePref.subscribe, voicePref.get, () => false);
+  const music = useSyncExternalStore(musicPref.subscribe, musicPref.get, () => false);
   const [playing, setPlaying] = useState(false);
   const engine = useRef<Engine | null>(null);
   const loading = useRef(false);
@@ -291,7 +293,7 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
         const waiting = pending.current;
         pending.current = null;
         if (waiting) speak(waiting);
-        else if (window.scrollY < window.innerHeight * 0.6) speak(HERO_INTRO);
+
       }
       if (musicPref.get()) startMusic();
     };
@@ -324,7 +326,7 @@ export function SoundProvider({ children }: { children: React.ReactNode }) {
     } else {
       voicePref.set(true);
       unlocked.current = true;
-      speak("My voice is on. Scroll and I will talk you through my work.");
+
     }
   }, [voice, hush]);
 

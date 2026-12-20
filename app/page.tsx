@@ -1,4 +1,5 @@
 import About from "./components/About";
+import BlogSection from "./components/BlogSection";
 import Contact from "./components/Contact";
 import Depth from "./components/Depth";
 import Experience from "./components/Experience";
@@ -6,26 +7,26 @@ import HallHero from "./components/HallHero";
 import Projects from "./components/Projects";
 import Services from "./components/Services";
 import Skills from "./components/Skills";
+import Brief from "./components/Brief";
 
-/** The home page: the film of the hall, then the full record. The 3D walk has its own tab at /world. */
+export const metadata = {alternates:{canonical:"/"}};
 export default function Home() {
   return (
     <>
-      <link
-        rel="preload"
-        as="image"
-        href="/home/hall-day-still.webp"
-        imageSrcSet="/home/hall-day-still-800.webp 800w, /home/hall-day-still.webp 1920w"
-        imageSizes="100vw"
-        fetchPriority="high"
-      />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({
+        "@context":"https://schema.org","@type":"ProfilePage",url:"https://alihexan.com/",
+        mainEntity:{"@type":"Person","@id":"https://alihexan.com/#ali",name:"Ali Hassan",url:"https://alihexan.com/",jobTitle:"Full stack and AI engineer",
+          sameAs:["https://github.com/AliHa7an"],knowsAbout:["Full stack development","AI agents","Chatbots","Workflow automation","Mobile apps","AWS deployments"]}
+      })}}/>
       <HallHero />
       <div className="details-page">
+        <Brief />
+        <Projects />
+        <Services />
         <About />
         <Skills />
-        <Services />
         <Experience />
-        <Projects />
+        <BlogSection />
         <Contact />
       </div>
       <Depth />

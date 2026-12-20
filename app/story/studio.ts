@@ -1,0 +1,10 @@
+export const studioScenes = [
+  { id:"welcome", title:"Meet your engineer", short:"The studio", description:"A single partner for strategy, engineering, deployment and growth.", detail:["Full-stack engineering","Mobile & AI development","E-commerce operations"], href:"/#about", cta:"Meet Ali" },
+  { id:"software", title:"Software engineering", short:"Software", description:"Build dependable web products, SaaS platforms, dashboards and backends.", detail:["Web experiences","APIs and integrations","Production-ready architecture"], href:"/#services", cta:"Explore development" },
+  { id:"mobile", title:"Mobile experiences", short:"Mobile", description:"Design and develop practical, polished mobile applications for iOS and Android.", detail:["Cross-platform apps","Mobile UX","Release-ready builds"], href:"/#services", cta:"Explore app services" },
+  { id:"ai", title:"Intelligent automation", short:"AI & automation", description:"Turn repetitive work into dependable AI-assisted workflows and integrations.", detail:["AI agents","Voice systems","Workflow automation"], href:"/#services", cta:"Explore AI services" },
+  { id:"commerce", title:"Digital commerce", short:"Commerce", description:"Take your products online with thoughtful store design and listing support.", detail:["Shopify stores","Etsy listings","Daraz seller onboarding"], href:"/#services", cta:"Explore commerce" },
+  { id:"publishing", title:"AWS deployments", short:"Cloud releases", description:"Deploy to AWS with automated tests and recovery checks. Prepare releases for Google Play and the App Store.", detail:["Build and test","AWS deployment","Rollback planning"], href:"/#services", cta:"Explore publishing" },
+  { id:"journal", title:"Engineering journal", short:"Journal", description:"Practical ideas for building, shipping and improving digital products.", detail:["AI engineering","App release checklists","E-commerce & performance"], href:"/blog", cta:"Read the journal" },
+] as const;
+export type StudioSceneId = typeof studioScenes[number]["id"];

@@ -1,202 +1,49 @@
 "use client";
-
 import Link from "next/link";
-import { useEffect, useRef } from "react";
-import { WHATSAPP_NUMBER } from "../story/content";
+import {ArrowUpRight,AudioLines,Box,CalendarDays,Rotate3D,Square} from "lucide-react";
+import {useRef,useEffect,useSyncExternalStore} from "react";
+import Guide from "./Guide";
+import { useSound } from "./SoundProvider";
+import { guideLines,speech } from "../story/speech";
+const intro=()=>speech.get().text===guideLines[0];
 
-const RECORD = [
-  ["7 years", "building software for clients"],
-  ["11 products", "shipped and in use"],
-  ["6 companies", "engineering teams worked in"],
-  ["4 continents", "where my clients are"],
-];
+export default function HallHero(){
+ const {say,hush}=useSound();
 
-const WHATSAPP = `https://wa.me/${WHATSAPP_NUMBER}?text=${encodeURIComponent(
-  "Hi Ali, I saw your site and would like to talk about a project.",
-)}`;
-
-/**
- * The home page's first screen: a film of the torch-lit hall from the 3D walk, him waving,
- * with the headline over its dark side. The still shows at once; the loop fades in once it can play.
- */
-export default function HallHero() {
-  const rootRef = useRef<HTMLElement>(null);
-  const plateRef = useRef<HTMLDivElement>(null);
-  const textRef = useRef<HTMLDivElement>(null);
-  const videoRef = useRef<HTMLVideoElement>(null);
-
-  // the loop: chosen by screen size, skipped on data saver, and fetched only after the page has loaded
-  useEffect(() => {
-    const v = videoRef.current;
-    if (!v) return;
-    const nav = navigator as Navigator & {
-      connection?: { saveData?: boolean };
-    };
-    if (nav.connection?.saveData) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    // golden-hour film in the light theme, the torch-lit one at night
-    let started = false;
-    const load = () => {
-      started = true;
-      const night = document.documentElement.classList.contains("dark");
-      const size = window.innerWidth < 900 ? "960" : "1920";
-      const src = `/home/hall-${night ? "night" : "day"}-${size}.mp4`;
-      if (v.getAttribute("src") === src) return;
-      v.removeAttribute("data-on");
-      v.src = src;
-      v.play().catch(() => {});
-    };
-    const onPlay = () => v.setAttribute("data-on", "1");
-    v.addEventListener("playing", onPlay);
-    const theme = new MutationObserver(() => started && load());
-    theme.observe(document.documentElement, { attributeFilter: ["class"] });
-    if (document.readyState === "complete") setTimeout(load, 200);
-    else
-      window.addEventListener("load", () => setTimeout(load, 200), {
-        once: true,
-      });
-    return () => {
-      v.removeEventListener("playing", onPlay);
-      theme.disconnect();
-    };
-  }, []);
-
-  // depth: the hall moves against the pointer and falls back as you scroll away; the words move less
-  useEffect(() => {
-    const root = rootRef.current;
-    const plate = plateRef.current;
-    const text = textRef.current;
-    if (!root || !plate || !text) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const aim = { x: 0, y: 0 };
-    const at = { x: 0, y: 0 };
-    let raf = 0;
-    let seen = true;
-    const onMove = (e: PointerEvent) => {
-      aim.x = e.clientX / window.innerWidth - 0.5;
-      aim.y = e.clientY / window.innerHeight - 0.5;
-    };
-    const tick = () => {
-      raf = requestAnimationFrame(tick);
-      if (!seen) return;
-      at.x += (aim.x - at.x) * 0.06;
-      at.y += (aim.y - at.y) * 0.06;
-      const h = root.offsetHeight || 1;
-      const s = Math.min(1, Math.max(0, window.scrollY / h));
-      plate.style.transform = `translate3d(${(-at.x * 22).toFixed(2)}px, ${(-at.y * 14 + s * h * 0.28).toFixed(2)}px, 0) scale(${(1.015 + s * 0.08).toFixed(4)})`;
-      text.style.transform = `translate3d(${(at.x * 6).toFixed(2)}px, ${(at.y * 4 - s * 60).toFixed(2)}px, 0)`;
-      text.style.opacity = String(1 - s * 1.3);
-    };
-    const io = new IntersectionObserver(([e]) => (seen = e.isIntersecting));
-    io.observe(root);
-    window.addEventListener("pointermove", onMove, { passive: true });
-    raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      io.disconnect();
-      window.removeEventListener("pointermove", onMove);
-    };
-  }, []);
-
-  return (
-    <section
-      id="top"
-      ref={rootRef}
-      className="hall-hero relative isolate flex min-h-[640px] h-[100svh] flex-col overflow-hidden bg-bg text-[var(--hero-ink)]"
-    >
-      <div
-        ref={plateRef}
-        className="hall-plate absolute inset-0 -z-10 will-change-transform"
-      >
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/home/hall-day-still.webp"
-          srcSet="/home/hall-day-still-800.webp 800w, /home/hall-day-still.webp 1920w"
-          sizes="100vw"
-          alt=""
-          fetchPriority="high"
-          className="absolute inset-0 h-full w-full object-cover object-[70%_center] dark:hidden"
-        />
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src="/home/hall-night-still.webp"
-          srcSet="/home/hall-night-still-800.webp 800w, /home/hall-night-still.webp 1920w"
-          sizes="100vw"
-          alt=""
-          loading="lazy"
-          className="absolute inset-0 hidden h-full w-full object-cover object-[70%_center] dark:block"
-        />
-        <video
-          ref={videoRef}
-          muted
-          loop
-          playsInline
-          preload="none"
-          aria-hidden
-          className="hall-video absolute inset-0 h-full w-full object-cover object-[70%_center]"
-        />
-      </div>
-      <div
-        className="hall-fade pointer-events-none absolute inset-0 -z-10"
-        aria-hidden
-      />
-
-      <div
-        ref={textRef}
-        className="container-x relative flex w-full flex-1 flex-col justify-end px-5 pb-10 pt-28 md:justify-center md:px-8 md:pb-0"
-      >
-        <div className="max-w-[40rem]">
-          <p
-            className="hall-in text-[0.95rem] text-[var(--hero-kicker)] font-medium"
-            style={{ animationDelay: "0.1s" }}
-          >
-            Ali Hassan, senior full stack and AI engineer
-          </p>
-          <h1
-            className="hall-in display mt-4 text-[2.45rem] leading-[1] sm:text-6xl lg:text-[5.4rem]"
-            style={{ animationDelay: "0.18s" }}
-          >
-            I build the product, the backend it runs on, and the AI inside it.
-          </h1>
-          <p
-            className="hall-in mt-6 max-w-[34rem] text-[1.06rem] leading-relaxed text-[var(--hero-soft)]"
-            style={{ animationDelay: "0.3s" }}
-          >
-            Seven years taking web, mobile and AI products from the first
-            diagram to the cloud they run on, for teams on four continents.
-          </p>
-          <div
-            className="hall-in mt-8 flex flex-wrap gap-3"
-            style={{ animationDelay: "0.42s" }}
-          >
-            <Link href="/world" className="btn btn-primary">
-              Walk through my work in 3D
-            </Link>
-            <a
-              href={WHATSAPP}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn hall-ghost"
-            >
-              Message me on WhatsApp
-            </a>
-          </div>
-        </div>
-      </div>
-
-      <dl
-        className="hall-in container-x relative hidden w-full grid-cols-4 px-8 pb-9 md:grid"
-        style={{ animationDelay: "0.6s" }}
-      >
-        {RECORD.map(([figure, line]) => (
-          <div key={figure} className="border-l border-[var(--hero-line)] pl-5">
-            <dt className="display text-[1.7rem] text-[var(--hero-figure)]">
-              {figure}
-            </dt>
-            <dd className="mt-1 text-sm text-[var(--hero-soft)]">{line}</dd>
-          </div>
-        ))}
-      </dl>
-    </section>
-  );
+ const playing=useSyncExternalStore(speech.subscribe,intro,()=>false);
+ useEffect(()=>()=>{if(intro())hush()},[hush]);
+ const visual = useRef<HTMLDivElement>(null);
+ return <section className="launch" id="top" onPointerMove={e=>{
+  if(e.pointerType!=="mouse" || matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  const box=e.currentTarget.getBoundingClientRect();
+  visual.current?.style.setProperty("--dx", ((e.clientX/box.width-.5)*16)+"px");
+  visual.current?.style.setProperty("--dy", (((e.clientY-box.top)/box.height-.5)*11)+"px");
+ }}>
+  <div className="horizon" ref={visual}>
+   {/* eslint-disable-next-line @next/next/no-img-element */}
+   <img alt="" width={1672} height={941} src="/studio/stage-room.webp" srcSet="/studio/stage-room-s.webp 930w, /studio/stage-room.webp 1672w" sizes="100vw" fetchPriority="high"/>
+  </div>
+  <div className="launch-body">
+   <div className="launch-copy">
+    <p className="availability"><i/>Available for projects</p>
+    <h1>Ali Hassan<span>.</span></h1>
+    <p className="role-line">Full-stack &amp; <em>AI engineer</em></p>
+    <p className="launch-pitch">I build web and mobile apps, AI agents and online stores that help teams win customers and spend less time on repetitive tasks.</p>
+    <div className="launch-actions">
+     <a href="#brief" className="btn btn-primary">Start a project<ArrowUpRight size={20}/></a>
+     <Link href="/world" prefetch={false} className="btn tour-btn"><Box size={20}/>Enter 3D walk</Link>
+    </div>
+    <a className="call-link" href="#estimate" onClick={()=>window.dispatchEvent(new CustomEvent("plan",{detail:"consultation"}))}><CalendarDays size={17}/>Book a 10-minute call · $5</a>
+    {playing&&<p className="intro-caption">{guideLines[0]}</p>}
+   </div>
+   <div className="hero-art">
+    <Guide close active={playing}/>
+    <div className="hero-sound">
+     <button aria-pressed={playing} onClick={()=>{if(playing)hush();else {window.dispatchEvent(new Event("studio:front"));say(guideLines[0],{force:true})}}}>{playing?<Square size={13} fill="currentColor"/>:<AudioLines size={19}/>}{playing?"Stop intro":"Hear Ali"}</button>
+     <button className="quarter-turn" title="Choose the next quarter-turn view" onClick={()=>window.dispatchEvent(new Event("studio:turn"))}><Rotate3D size={17}/> Turn 90°</button>
+    </div>
+   </div>
+  </div>
+  <dl className="record-strip">{[["7 years","in engineering"],["11 products","shipped"],["6 companies","worked with"],["4 continents","served"]].map(([num,label])=><div key={num}><dt>{num}</dt><dd>{label}</dd></div>)}</dl>
+ </section>
 }

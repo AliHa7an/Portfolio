@@ -1,0 +1,56 @@
+{
+  "On the front end I build with React and Next.js, and React Native for mobile apps, all in TypeScript.": {
+    "src": "/voice/kokoro-693016eef91a3f34.mp3",
+    "text": "On the front end I build with React and Next.js, and React Native for mobile apps, all in TypeScript.",
+    "d": 7.775,
+    "env": "000000008986599859997653000007875999996685477788986047788858827876788557750000038888999820788999886548888878768974078600089998788577874881573002000000000000"
+  },
+  "On the back end I use Node, NestJS and the MERN stack, with Python and FastAPI where it fits.": {
+    "src": "/voice/kokoro-02ed361e4b73e079.mp3",
+    "text": "On the back end I use Node, NestJS and the MERN stack, with Python and FastAPI where it fits.",
+    "d": 7.45,
+    "env": "00000006997999808998878788688778999876336899928980899877778888888879879952000000000099407899449888887449889882875547857899868885344972067600000000000"
+  },
+  "I build AI agents, chatbots, WhatsApp bots and voice assistants. One sales assistant I built lifted lead qualification by more than twenty five percent.": {
+    "src": "/voice/kokoro-9528bc003d81e8e2.mp3",
+    "text": "I build AI agents, chatbots, WhatsApp bots and voice assistants. One sales assistant I built lifted lead qualification by more than twenty five percent.",
+    "d": 11.575,
+    "env": "0000000089886999989289998998658876774356400038987168764460000698266986249987536678689987676687625204520000000000079999776999988677766987275400038869994679941785677774449887464458878777678888886787552878644888724677787410000000000000"
+  },
+  "I set up AI workflows that run on a schedule and do the work themselves, with no manual steps.": {
+    "src": "/voice/kokoro-0864e718a4c35469.mp3",
+    "text": "I set up AI workflows that run on a schedule and do the work themselves, with no manual steps.",
+    "d": 7.325,
+    "env": "000000009998879989732089998899876997254787766388557999887888865996764310000000079897986998007877799986435607728899988888887767849951057500000000000"
+  },
+  "I work with Claude Code, Cursor and Codex every day, and I still review and test everything before it ships.": {
+    "src": "/voice/kokoro-06a92ab129d13570.mp3",
+    "text": "I work with Claude Code, Cursor and Codex every day, and I still review and test everything before it ships.",
+    "d": 7.875,
+    "env": "00000000998879980485163899975458876542000000589988777776559988747578577688863100000000189988719997985678887774688774089577467777744888757878940366400000000000"
+  },
+  "I build portfolio sites, business websites, and Shopify and WooCommerce stores.": {
+    "src": "/voice/kokoro-2f724feae8669592.mp3",
+    "text": "I build portfolio sites, business websites, and Shopify and WooCommerce stores.",
+    "d": 5.9,
+    "env": "0000000588689984469644799887887777853055000000289869873886567877367777985664787776777786567877687488751014200000000000"
+  },
+  "For data I use PostgreSQL, MongoDB, Supabase and Redis, and I tune schemas for heavy read traffic.": {
+    "src": "/voice/kokoro-f0e5fa7d0b5d6fc5.mp3",
+    "text": "For data I use PostgreSQL, MongoDB, Supabase and Redis, and I tune schemas for heavy read traffic.",
+    "d": 8.925,
+    "env": "00000002896999989860477787705899861788777843677478996420000000689988898567764888754000037898287688766777799865673000068997085999988705888776747757867767775567888435100000000000000"
+  },
+  "I run things on AWS and Azure with Docker, and pipelines that deploy in under fifteen minutes.": {
+    "src": "/voice/kokoro-b94ac1315a6da163.mp3",
+    "text": "I run things on AWS and Azure with Docker, and pipelines that deploy in under fifteen minutes.",
+    "d": 7.675,
+    "env": "0000000099888699999748988877887887599878788609985787786078888876740599953552000000000896679972698888748827705399998778877754854176888888530078500000000000"
+  },
+  "I connect payments with Stripe and PayPal, messaging with Twilio, and single sign-on with Auth0 and Azure AD.": {
+    "src": "/voice/kokoro-c74abd6733140087.mp3",
+    "text": "I connect payments with Stripe and PayPal, messaging with Twilio, and single sign-on with Auth0 and Azure AD.",
+    "d": 8.6,
+    "env": "0000000099855999970406899987737779817999568756986577532000000007999878788788406499888875300000798889989988798998778988877099944678888876400687088988777775688610000000000000"
+  }
+}

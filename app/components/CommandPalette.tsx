@@ -83,14 +83,13 @@ export default function CommandPalette() {
       )
     : items;
 
-  // Reset active index when filter changes
-  useEffect(() => setActive(0), [query]);
-
   // Keyboard open/close
   useEffect(() => {
     const down = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && e.key === "k") {
         e.preventDefault();
+        setQuery("");
+        setActive(0);
         setOpen((o) => !o);
       }
       if (e.key === "Escape") setOpen(false);
@@ -105,7 +104,7 @@ export default function CommandPalette() {
     const down = (e: KeyboardEvent) => {
       if (e.key === "ArrowDown") {
         e.preventDefault();
-        setActive((a) => Math.min(a + 1, filtered.length - 1));
+        setActive((a) => Math.max(0, Math.min(a + 1, filtered.length - 1)));
       }
       if (e.key === "ArrowUp") {
         e.preventDefault();
@@ -123,8 +122,9 @@ export default function CommandPalette() {
 
   // Focus input on open
   useEffect(() => {
-    if (open) setTimeout(() => inputRef.current?.focus(), 80);
-    else setQuery("");
+    if (!open) return;
+    const timer = setTimeout(() => inputRef.current?.focus(), 80);
+    return () => clearTimeout(timer);
   }, [open]);
 
   const run = (item: Item) => {
@@ -164,7 +164,7 @@ export default function CommandPalette() {
               <input
                 ref={inputRef}
                 value={query}
-                onChange={(e) => setQuery(e.target.value)}
+                onChange={(e) => { setQuery(e.target.value); setActive(0); }}
                 placeholder="Search navigation, links, actions…"
                 className="flex-1 bg-transparent text-sm text-fg placeholder:text-muted outline-none"
               />

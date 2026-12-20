@@ -3,7 +3,7 @@
 import { useEffect } from "react";
 
 const CARDS =
-  ".details-page article, .details-page .raised, #projects li > a, #projects li > div";
+  ".service-card, .blog-card, .details-page .raised, #projects li > a, #projects li > div";
 
 /**
  * Cards on the home page lean toward the pointer, with a torchlight that follows it across their face.

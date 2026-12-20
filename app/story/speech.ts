@@ -1,14 +1,22 @@
+import skills from "./skillVoice.json";
+import localVoice from "./kokoro.json";
 import manifest from "./voice.json";
 
-/**
- * His voice. Every line he says on the site was pre-recorded with a neural
- * voice into /public/voice, so he sounds the same in every browser. Each clip
- * comes with a loudness envelope (one digit per 50ms), which is what moves his
- * lips and paces the captions. Lines without a clip fall back to the browser's
- * own speech synthesis.
- */
-type Clip = { src: string; d: number; env: string };
-const clips = manifest as Record<string, Clip>;
+import planned from "./narration.json";
+import generated from "./eleven.json";
+
+type Clip = {src:string; d:number; env:string; starts?:number[]};
+const clips = {...manifest,...skills} as Record<string,Clip>;
+const custom = {...localVoice,...generated} as Record<string,Clip & {text:string}>;
+export const guideLines = Object.keys(planned).map(id=>{
+ const line=custom[id];
+ if(line && line.text===planned[id as keyof typeof planned]){
+  clips[line.text]=line;
+  return line.text;
+ }
+ return Object.keys(manifest).find(text=>clips[text].src.endsWith(id+".mp3"))!;
+});
+export const duration=(line:string)=>clips[line]?.d || 0;
 
 export type SpeechState = {
   /** The line being spoken, or null. */
@@ -20,6 +28,7 @@ export type SpeechState = {
   level: number;
   /** Seconds into the recording, when the line is a recorded clip. */
   t?: number;
+  src?: string;
 };
 
 const idle: SpeechState = { text: null, active: false, pos: 0, level: 0 };
@@ -42,7 +51,7 @@ function set(next: SpeechState) {
 
 let audio: HTMLAudioElement | null = null;
 let raf = 0;
-let timer = 0;
+
 let token = 0;
 
 function el() {
@@ -66,58 +75,10 @@ export function unlockAudio() {
 export function stopSpeech() {
   token += 1;
   cancelAnimationFrame(raf);
-  window.clearInterval(timer);
+
   audio?.pause();
-  if ("speechSynthesis" in window) window.speechSynthesis.cancel();
+
   if (state.active || state.text) set(idle);
-}
-
-/** Best available English voice for lines that have no recorded clip. */
-function pickVoice(): SpeechSynthesisVoice | null {
-  const english = window.speechSynthesis.getVoices().filter((v) => /^en[-_]/i.test(v.lang));
-  const wanted = [
-    /Microsoft (Andrew|Brian|Guy|Ryan|Davis|Christopher).*(Natural|Online)/i,
-    /Google UK English Male/i,
-    /\b(Daniel|Arthur|Oliver|Aaron|Evan)\b/i,
-    /\bMale\b/i,
-  ];
-  for (const re of wanted) {
-    const v = english.find((voice) => re.test(voice.name));
-    if (v) return v;
-  }
-  return english[0] ?? null;
-}
-
-function speakWithBrowser(text: string, id: number) {
-  if (!("speechSynthesis" in window)) {
-    set(idle);
-    return;
-  }
-  const u = new SpeechSynthesisUtterance(text);
-  const v = pickVoice();
-  if (v) u.voice = v;
-  u.lang = v?.lang ?? "en-US";
-  u.rate = 1.04;
-  u.pitch = 1.05;
-  let pos = 0;
-  u.onboundary = (e) => {
-    pos = e.charIndex;
-  };
-  const finish = () => {
-    if (id !== token) return;
-    window.clearInterval(timer);
-    set(idle);
-  };
-  u.onend = finish;
-  u.onerror = finish;
-  window.clearInterval(timer);
-  timer = window.setInterval(() => {
-    if (id !== token) return;
-    pos = Math.min(text.length, pos + 0.8);
-    // No loudness data here, so open and close on a simple rhythm.
-    set({ text, active: true, pos, level: 0.45 + 0.4 * Math.abs(Math.sin(pos * 0.9)) });
-  }, 50);
-  window.speechSynthesis.speak(u);
 }
 
 /** Speak a line. Returns false if nothing can speak in this browser. */
@@ -125,13 +86,7 @@ export function speak(text: string): boolean {
   stopSpeech();
   const id = (token += 1);
   const clip = clips[text];
-  if (!clip) {
-    if (!("speechSynthesis" in window)) return false;
-    set({ text, active: true, pos: 0, level: 0 });
-    speakWithBrowser(text, id);
-    return true;
-  }
-
+  if (!clip) return false;
   // Share of the voiced time elapsed at each 50ms step: captions and lips
   // advance only while he is actually making sound.
   const env = Array.from(clip.env, Number);
@@ -148,7 +103,9 @@ export function speak(text: string): boolean {
   const frame = () => {
     if (id !== token) return;
     const i = Math.min(env.length - 1, Math.floor(a.currentTime / 0.05));
-    set({ text, active: true, pos: (text.length * cum[i]) / total, level: env[i] / 9, t: a.currentTime });
+    const next = clip.starts?.findIndex(t=>t>a.currentTime);
+    const pos=next===undefined?(text.length * cum[i]) / total:next<0?text.length-1:Math.max(0,next-1);
+    set({text,active:true,pos,level:env[i]/9,t:a.currentTime,src:clip.src});
     raf = requestAnimationFrame(frame);
   };
   a.onended = () => {
@@ -159,7 +116,7 @@ export function speak(text: string): boolean {
   a.onerror = () => {
     if (id !== token) return;
     cancelAnimationFrame(raf);
-    speakWithBrowser(text, id);
+    set(idle);
   };
   a.play()
     .then(() => {
