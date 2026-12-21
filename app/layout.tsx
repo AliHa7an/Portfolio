@@ -18,9 +18,9 @@ export const metadata: Metadata = {
   creator: "Ali Hassan",
   icons: {
     icon: [
-      { url: "/favicon-avatar-64.png", type: "image/png", sizes: "64x64" },
+      { url: "/ali-portrait-64.png", type: "image/png", sizes: "64x64" },
     ],
-    apple: "/apple-icon-avatar-180.png",
+    apple: "/ali-portrait-180.png",
   },
   openGraph: {
     title,
