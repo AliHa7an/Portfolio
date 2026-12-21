@@ -15,8 +15,8 @@ export default function Home() {
     <>
       <script type="application/ld+json" dangerouslySetInnerHTML={{__html:JSON.stringify({
         "@context":"https://schema.org","@type":"ProfilePage",url:"https://alihexan.com/",
-        mainEntity:{"@type":"Person","@id":"https://alihexan.com/#ali",name:"Ali Hassan",url:"https://alihexan.com/",jobTitle:"Full stack and AI engineer",
-          sameAs:["https://github.com/AliHa7an"],knowsAbout:["Full stack development","AI agents","Chatbots","Workflow automation","Mobile apps","AWS deployments"]}
+        mainEntity:{"@type":"Person","@id":"https://alihexan.com/#ali",name:"Ali Hassan",url:"https://alihexan.com/",jobTitle:"Applied AI Engineer",
+          sameAs:["https://github.com/AliHa7an","https://www.linkedin.com/in/ali-ha7an/"],knowsAbout:["Applied AI","AI agents","Retrieval-augmented generation","Model Context Protocol","Workflow automation","Full-stack engineering"]}
       })}}/>
       <HallHero />
       <div className="details-page">

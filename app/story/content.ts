@@ -49,7 +49,7 @@ const defs: Omit<Scene, "from">[] = [
     id: "journey",
     label: "Journey",
     duration: 210,
-    line: "It started in 2018. Today I lead end-to-end builds at FourthD.",
+    line: "I started building software in 2018. Today I lead applied AI work at MateFi.",
   },
   {
     id: "projects",
@@ -108,9 +108,9 @@ export const JOURNEY = [
   { year: "2018", company: "ATechSight", note: "Social and payment APIs" },
   { year: "2020", company: "BitSol Technologies", note: "NestJS, GraphQL, AWS" },
   { year: "2021", company: "Creative Heads", note: "Lead on MERN apps" },
-  { year: "2022", company: "EdgeLabs", note: "Stripe, Twilio, Auth0" },
-  { year: "2023", company: "HCR International", note: "Redis, Docker, flagship apps" },
-  { year: "Now", company: "FourthD Inc.", note: "Full stack, mobile and AI" },
+  { year: "2022", company: "HCR International / EdgeLabs", note: "Redis, Docker, Stripe and Twilio" },
+  { year: "2023", company: "FourthD Inc.", note: "AI and full-stack engineering lead" },
+  { year: "Now", company: "MateFi", note: "Applied AI engineering lead" },
 ];
 
 export const SHIPPED = [
@@ -161,7 +161,7 @@ export const SKILL_GROUPS = [
   },
   {
     label: "AI agents and bots",
-    items: ["AI agents", "Agentic AI", "AI chatbots", "WhatsApp bots", "Vapi voice assistants", "Custom sales assistants", "OpenAI APIs", "Generative AI features", "Prompt engineering"],
+    items: ["AI agents", "Agentic AI", "AI chatbots", "WhatsApp bots", "Vapi voice assistants", "Custom sales assistants", "RAG pipelines", "MCP", "OpenAI APIs", "Generative AI features", "Prompt engineering"],
     say: "I build AI agents, chatbots, WhatsApp bots and voice assistants. One sales assistant I built lifted lead qualification by more than twenty five percent.",
   },
   {

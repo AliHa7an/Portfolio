@@ -9,14 +9,28 @@ type Job = {
 
 export const jobs: Job[] = [
   {
-    company: "FourthD Inc.",
-    role: "Full Stack Developer",
-    period: "Jul 2023 — Present",
+    company: "MateFi",
+    role: "Applied AI Engineering Lead (Software Developer)",
+    period: "Oct 2025 – Present",
     location: "Remote",
     bullets: [
-      "Lead end-to-end development of scalable web and mobile platforms — owning architecture across diverse client engagements.",
+      "Lead applied AI and full-stack development for a private legal-services operations platform spanning web and mobile.",
+      "Built retrieval-augmented generation (RAG) chatbots with human handoff, Model Context Protocol (MCP) integrations, and AI agents for digital-product sales.",
+      "Built WhatsApp bots and Vapi voice agents that can take actions in web apps.",
+      "Built sales tracking, operational monitoring, and dynamic dashboards backed by Google BigQuery.",
+      "Integrated mobile payments for Lisa Law and built Python features for the MateFi personal finance app.",
+    ],
+    stack: ["AI agents", "RAG", "MCP", "BigQuery", "Vapi", "WhatsApp", "Python", "Mobile payments"],
+  },
+  {
+    company: "FourthD Inc.",
+    role: "AI & Full-Stack Engineering Lead (Full Stack Developer)",
+    period: "Jul 2023 – 2025",
+    location: "Lahore, Pakistan · On-site",
+    bullets: [
+      "Led AI and full-stack delivery for web and mobile client products.",
       "Built AI agents and agentic workflows on OpenAI APIs that carry out multi-step tasks inside client products.",
-      "Shipped AI chatbots and Vapi voice bots, including custom AI sales assistants that lifted lead qualification by 25%+.",
+      "Shipped AI chatbots and Vapi voice bots, including custom AI sales assistants that improved lead qualification and engagement by over 25%.",
       "Architected microservices in NestJS, Node, TypeScript & Express for modular, independently deployable services.",
       "Cut deployment time from hours to under 15 minutes via Azure DevOps and GitHub Actions pipelines.",
       "Shipped React Native apps to iOS & Android with in-app subscriptions through TestFlight and Play Console.",
@@ -24,29 +38,17 @@ export const jobs: Job[] = [
     stack: ["AI agents", "Agentic workflows", "Chatbots", "Vapi voice bots", "OpenAI", "Next.js", "NestJS", "React Native", "Azure", "AWS"],
   },
   {
-    company: "HCR International (formerly EdgeLabs)",
+    company: "HCR International / EdgeLabs",
     role: "Full Stack Developer",
-    period: "Mar 2023 — Oct 2023",
+    period: "Apr 2022 – Oct 2023",
     location: "Remote",
     bullets: [
       "Delivered full-stack web and mobile apps in React, Next.js, React Native (Expo), NestJS, and Node.",
       "Cut API response times 35% with Redis caching and standardized environments via Docker.",
       "Operated services on AWS (EC2, S3, RDS, Lambda) and DigitalOcean; frontends on Vercel and Cloudflare Pages.",
-      "Led flagship products including app.miindset.com and influence.network.",
+      "Led development of Miindset and Influence Network, built REST and GraphQL APIs, and integrated Stripe and Twilio.",
     ],
     stack: ["React", "NestJS", "AWS", "Redis", "Docker", "Cloudflare"],
-  },
-  {
-    company: "EdgeLabs",
-    role: "Full Stack Developer",
-    period: "Apr 2022 — Mar 2023",
-    location: "Remote",
-    bullets: [
-      "Delivered end-to-end projects in React, Next.js, and NestJS with clean architecture for maintainability.",
-      "Built REST and GraphQL APIs against MongoDB, PostgreSQL, and MySQL with Mongoose and Sequelize.",
-      "Integrated Stripe for payments and Twilio for SMS / voice; Auth0 + Azure AD for enterprise auth.",
-    ],
-    stack: ["GraphQL", "PostgreSQL", "MongoDB", "Stripe", "Twilio", "Auth0"],
   },
   {
     company: "Creative Heads",
@@ -111,7 +113,7 @@ export const projects: Project[] = [
     title: "Lisa Law",
     blurb:
       "AI-powered legal assistant — 24/7 guidance, resources, and ready-to-send notices for everyday users on iOS & Android.",
-    url: "https://play.google.com/store/search?q=lisa+law&c=apps",
+    url: "https://play.google.com/store/apps/details?id=com.legalresource.lisalaw",
     domain: "Google Play Store",
     tags: ["React Native", "Node.js", "AI"],
     accent: "from-violet-500/30 to-indigo-400/20",
@@ -140,9 +142,9 @@ export const projects: Project[] = [
   {
     title: "PNP Community (Careflair)",
     blurb:
-      "Australian NDIS directory connecting participants with registered service providers and a community forum. Rebranding to Careflair.",
-    url: "https://pnpcommunity.com.au",
-    domain: "pnpcommunity.com.au",
+      "Australian NDIS directory connecting participants with registered service providers and a community forum.",
+    url: "https://careflair.com.au/",
+    domain: "careflair.com.au",
     tags: ["Next.js", "NestJS", "PostgreSQL"],
     accent: "from-amber-500/30 to-yellow-400/20",
     category: "Healthcare",

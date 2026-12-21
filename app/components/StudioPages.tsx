@@ -10,7 +10,7 @@ import Exhibit from "./Exhibit";
 
 const root="https://alihexan.com";
 export const pages={
-  about:["About Ali Hassan","Full stack developer and AI engineer","Meet Ali Hassan, a full stack developer building web and mobile apps, AI agents and cloud systems for teams across four continents."],
+  about:["About Ali Hassan","Applied AI Engineer","Meet Ali Hassan, an Applied AI Engineer building AI agents, workflow automation and full-stack products."],
   contact:["Contact Ali Hassan","What do you want to build?","Contact Ali Hassan for a web app, AI chatbot, workflow automation or a $5 consultation. Prepare a project brief or ask for a quote."],
   privacy:["Privacy policy","How I handle your information","How alihexan.com handles project enquiries, browser preferences, messages and information shared through WhatsApp."],
   disclaimer:["Disclaimer","Estimates and project terms","Read what pricing, project examples, third-party approvals, automated replies and technical guides mean on this site."],
@@ -18,7 +18,7 @@ export const pages={
 };
 export type PageKey=keyof typeof pages;
 export function pageMeta(key:PageKey){
- const [label,,description]=pages[key],title=key==="about"?"About Ali Hassan | Full Stack Developer & AI Engineer":key==="contact"?"Contact Ali Hassan | Project Quotes & Consultations":label+" | Ali Hassan";
+ const [label,,description]=pages[key],title=key==="about"?"About Ali Hassan | Applied AI Engineer":key==="contact"?"Contact Ali Hassan | Project Quotes & Consultations":label+" | Ali Hassan";
  return {title,description,alternates:{canonical:"/"+key},openGraph:{title,description,url:"/"+key,type:"website" as const},twitter:{title,description,card:"summary" as const}};
 }
 const legal={
@@ -46,8 +46,8 @@ export default function StudioPage({page}:{page:PageKey}){
      <div className={"studio-intro "+(page==="contact"||page==="about"?"studio-pair":"")}>
        <header><p className="studio-kicker">{label}</p><h1 className="display">{title}</h1>
        {page==="about"&&<>
-         <p>I’m Ali Hassan. I work with founders and engineering teams from the first product sketch through deployment. My work spans seven years, six companies and clients on four continents.</p>
-         <p>I’ve built shift scheduling for Stadium People Jobs, mobile catch logging for Log.Fish and tools that connect AI assistants to the systems a business already uses.</p>
+         <p>I’m Ali Hassan, an Applied AI Engineer with 7+ years in software engineering and a focus on production AI since 2023. I build the agent, the tools it connects to, and the apps people use to get work done.</p>
+         <p>I lead applied AI work at MateFi, including chatbots with human handoff, voice agents, and sales automation. Before MateFi, I led AI and full-stack delivery at FourthD.</p>
          <div className="flex flex-wrap gap-3"><Link href="/#projects" className="btn btn-primary">Selected work <ArrowUpRight size={18}/></Link><Link href="/contact" className="btn btn-quiet">Contact me</Link></div></>}
        {page==="contact"&&<>
          <p>Ask the assistant about pricing, choose a $5 call or send me your project details directly. I confirm every quote and booking personally.</p>

@@ -27,8 +27,8 @@ export default function HallHero(){
    <div className="launch-copy">
     <p className="availability"><i/>Available for projects</p>
     <h1>Ali Hassan<span>.</span></h1>
-    <p className="role-line">Full-stack &amp; <em>AI engineer</em></p>
-    <p className="launch-pitch">I build web and mobile apps, AI agents and online stores that help teams win customers and spend less time on repetitive tasks.</p>
+    <p className="role-line"><em>Applied AI</em> Engineer</p>
+    <p className="launch-pitch">I build AI agents, voice assistants and workflow automations, along with the web and mobile apps they run in.</p>
     <div className="launch-actions">
      <a href="#brief" className="btn btn-primary">Start a project<ArrowUpRight size={20}/></a>
      <Link href="/world" prefetch={false} className="btn tour-btn"><Box size={20}/>Enter 3D walk</Link>
@@ -44,6 +44,6 @@ export default function HallHero(){
     </div>
    </div>
   </div>
-  <dl className="record-strip">{[["7 years","in engineering"],["11 products","shipped"],["6 companies","worked with"],["4 continents","served"]].map(([num,label])=><div key={num}><dt>{num}</dt><dd>{label}</dd></div>)}</dl>
+  <dl className="record-strip">{[["7+ years","in engineering"],["11 products","shipped"],["6 companies","worked with"],["4 continents","served"]].map(([num,label])=><div key={num}><dt>{num}</dt><dd>{label}</dd></div>)}</dl>
  </section>
 }

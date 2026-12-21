@@ -7,13 +7,13 @@ import Footer from "./components/Footer";
 import WhatsAppButton from "./components/WhatsAppButton";
 import { LazyExtras } from "./components/Lazy";
 
-const title = "Ali Hassan | Full Stack Developer & AI Engineer";
+const title = "Ali Hassan | Applied AI Engineer";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://alihexan.com"),
   title,
   description:
-    "Hire Ali Hassan for full stack web apps, mobile development, AI agents, chatbots and workflow automation. Explore his 3D studio or book a $5 call.",
+    "Ali Hassan builds AI agents, RAG chatbots, voice assistants and workflow automation, backed by full-stack web and mobile engineering.",
   authors: [{ name: "Ali Hassan", url: "https://github.com/AliHa7an" }],
   creator: "Ali Hassan",
   icons: {

@@ -7,7 +7,7 @@ const areas = [
   },
   {
     title: "AI in production",
-    body: "AI agents, Vapi voice assistants, OpenAI chatbots and automated workflows that move a metric.",
+    body: "Tool-using AI agents, RAG chatbots with human handoff, Vapi voice assistants, and MCP integrations.",
   },
   {
     title: "Cloud architecture",
