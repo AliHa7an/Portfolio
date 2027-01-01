@@ -25,7 +25,7 @@ export const jobs: Job[] = [
   {
     company: "FourthD Inc.",
     role: "AI & Full-Stack Engineering Lead (Full Stack Developer)",
-    period: "Jul 2023 – 2025",
+    period: "Jul 2023 – Oct 2025",
     location: "Lahore, Pakistan · On-site",
     bullets: [
       "Led AI and full-stack delivery for web and mobile client products.",
@@ -40,7 +40,7 @@ export const jobs: Job[] = [
   {
     company: "HCR International / EdgeLabs",
     role: "Full Stack Developer",
-    period: "Apr 2022 – Oct 2023",
+    period: "Aug 2022 – Oct 2023",
     location: "Remote",
     bullets: [
       "Delivered full-stack web and mobile apps in React, Next.js, React Native (Expo), NestJS, and Node.",
@@ -63,8 +63,8 @@ export const jobs: Job[] = [
   },
   {
     company: "BitSol Technologies",
-    role: "Full Stack Developer",
-    period: "Jun 2020 — Apr 2022",
+    role: "Web Engineer (Full-Stack Development)",
+    period: "Dec 2020 – Aug 2022",
     location: "Islamabad, PK",
     bullets: [
       "Built production apps in Node, NestJS, and React; designed GraphQL APIs for improved data fetching.",
